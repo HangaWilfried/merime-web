@@ -1,2 +1,8 @@
+export {
+  clearPostAuthRedirect,
+  consumePostAuthRedirect,
+  resolvePostAuthTarget,
+  setPostAuthRedirect,
+} from './lib/post-auth-redirect'
 export { authRoutes } from './routes'
-export { logout } from './services/auth-api'
+export { getSession, logout, SessionError } from './services/auth-api'

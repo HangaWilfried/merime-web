@@ -19,7 +19,8 @@ import {
 import { useForm } from 'vee-validate'
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { setPostAuthRedirect } from '@/features/auth'
 import type {
   CreatePharmacyDocumentDto,
   CreatePharmacyScheduleDto,
@@ -99,11 +100,18 @@ const NEIGHBORHOODS = [
 ]
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
 
 const navItems = computed<AppNavItem[]>(() => [
-  { id: 'explore', label: t('profile.nav.explore'), to: { name: 'session-preparation' }, icon: Compass },
+  {
+    id: 'explore',
+    label: t('profile.nav.explore'),
+    to: { name: 'session-preparation' },
+    icon: Compass,
+    activeStyle: 'stroke',
+  },
   { id: 'on-duty', label: t('profile.nav.onDuty'), to: { name: 'session-preparation' }, icon: Cross },
   { id: 'reservations', label: t('profile.nav.reservations'), to: { name: 'session-preparation' }, icon: Bookmark },
   {
@@ -337,6 +345,7 @@ async function handleDocumentSelected(event: Event): Promise<void> {
     uploadedDocuments[docType] = await uploadPharmacyDocument(docType, file)
   } catch (error) {
     if (error instanceof PharmacyError && error.reason === 'unauthenticated') {
+      setPostAuthRedirect(route.fullPath)
       void router.replace({ name: 'login' })
       return
     }
@@ -356,6 +365,7 @@ async function removeDocument(type: DocumentType): Promise<void> {
     await deleteOnboardingDocument(existing.storageKey)
   } catch (error) {
     if (error instanceof PharmacyError && error.reason === 'unauthenticated') {
+      setPostAuthRedirect(route.fullPath)
       void router.replace({ name: 'login' })
     }
   }
@@ -867,89 +877,32 @@ function handleBack(): void {
         </Card>
 
         <!-- Pièces obligatoires -->
-        <section class="flex flex-col gap-3">
+        <Card class="flex flex-col gap-3 rounded-2xl p-4">
           <h2 class="text-sm font-semibold text-foreground">
             {{ t('pharmacy.register.mandatoryDocsSection') }}
           </h2>
-          <Card
-            v-for="docType in MANDATORY_DOCS"
-            :key="docType"
-            class="flex items-center justify-between gap-3 p-3.5"
-          >
-            <div class="flex min-w-0 items-center gap-2.5">
-              <CheckCircle2
-                v-if="uploadedDocuments[docType]"
-                class="size-5 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <div class="min-w-0">
-                <p class="truncate text-sm font-medium text-foreground">
-                  {{ t(`pharmacy.register.docs.${docType}`) }}
-                </p>
-                <p v-if="uploadedDocuments[docType]" class="truncate text-xs text-muted-foreground">
-                  {{ uploadedDocuments[docType]!.fileName }} ·
-                  {{ formatFileSize(uploadedDocuments[docType]!.sizeBytes) }}
-                </p>
-              </div>
-            </div>
-            <Button
-              v-if="uploadedDocuments[docType]"
-              type="button"
-              variant="ghost"
-              size="icon"
-              :aria-label="t('pharmacy.register.removeFile')"
-              class="size-10 shrink-0 text-error"
-              @click="removeDocument(docType)"
-            >
-              <Trash2 class="size-4" aria-hidden="true" />
-            </Button>
-            <Button
-              v-else
-              type="button"
-              variant="secondary"
-              :disabled="uploadingDocType === docType"
-              class="min-h-10 shrink-0 gap-1.5 rounded-full px-3 text-xs font-semibold text-primary"
-              @click="triggerDocumentPicker(docType)"
-            >
-              <Upload class="size-3.5" aria-hidden="true" />
-              {{
-                uploadingDocType === docType
-                  ? t('pharmacy.register.uploadingFile')
-                  : t('pharmacy.register.addFile')
-              }}
-            </Button>
-          </Card>
-        </section>
-
-        <!-- Pièces complémentaires -->
-        <section class="flex flex-col gap-3">
-          <Button
-            type="button"
-            variant="ghost"
-            class="flex h-auto min-h-10 w-full items-center justify-between px-1 py-1 text-sm font-semibold text-foreground"
-            @click="showOptionalDocs = !showOptionalDocs"
-          >
-            <span>{{ t('pharmacy.register.optionalDocsSection') }}</span>
-            <ChevronUp v-if="showOptionalDocs" class="size-4" aria-hidden="true" />
-            <ChevronDown v-else class="size-4" aria-hidden="true" />
-          </Button>
-          <template v-if="showOptionalDocs">
-            <Card
-              v-for="docType in OPTIONAL_DOCS"
+          <div class="flex flex-col divide-y divide-border">
+            <div
+              v-for="docType in MANDATORY_DOCS"
               :key="docType"
-              class="flex items-center justify-between gap-3 p-3.5"
+              class="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
             >
               <div class="flex min-w-0 items-center gap-2.5">
-                <CheckCircle2
+                <span
                   v-if="uploadedDocuments[docType]"
-                  class="size-5 shrink-0 text-primary"
+                  class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-success-container text-on-success-container"
                   aria-hidden="true"
-                />
-                <div class="min-w-0">
-                  <p class="truncate text-sm font-medium text-foreground">
+                >
+                  <CheckCircle2 class="size-[18px]" />
+                </span>
+                <div class="flex min-w-0 flex-col gap-0.5">
+                  <p class="truncate text-sm text-foreground">
                     {{ t(`pharmacy.register.docs.${docType}`) }}
                   </p>
-                  <p v-if="uploadedDocuments[docType]" class="truncate text-xs text-muted-foreground">
+                  <p
+                    v-if="uploadedDocuments[docType]"
+                    class="truncate text-xs text-primary tabular-nums"
+                  >
                     {{ uploadedDocuments[docType]!.fileName }} ·
                     {{ formatFileSize(uploadedDocuments[docType]!.sizeBytes) }}
                   </p>
@@ -961,29 +914,101 @@ function handleBack(): void {
                 variant="ghost"
                 size="icon"
                 :aria-label="t('pharmacy.register.removeFile')"
-                class="size-10 shrink-0 text-error"
+                class="-mr-2 size-12 shrink-0 rounded-full text-muted-foreground hover:bg-secondary hover:text-error"
                 @click="removeDocument(docType)"
               >
-                <Trash2 class="size-4" aria-hidden="true" />
+                <Trash2 class="size-5" aria-hidden="true" />
               </Button>
               <Button
                 v-else
                 type="button"
                 variant="secondary"
                 :disabled="uploadingDocType === docType"
-                class="min-h-10 shrink-0 gap-1.5 rounded-full px-3 text-xs font-semibold text-primary"
+                class="min-h-12 shrink-0 gap-1.5 rounded-full px-3 text-xs font-semibold text-primary hover:bg-primary-container"
                 @click="triggerDocumentPicker(docType)"
               >
-                <Upload class="size-3.5" aria-hidden="true" />
+                <Upload class="size-[18px]" aria-hidden="true" />
                 {{
                   uploadingDocType === docType
                     ? t('pharmacy.register.uploadingFile')
                     : t('pharmacy.register.addFile')
                 }}
               </Button>
-            </Card>
-          </template>
-        </section>
+            </div>
+          </div>
+        </Card>
+
+        <!-- Pièces complémentaires -->
+        <Card class="overflow-hidden rounded-2xl">
+          <Button
+            type="button"
+            variant="ghost"
+            class="flex h-auto min-h-14 w-full items-center justify-between rounded-none px-4 py-0 text-sm font-semibold text-foreground hover:bg-secondary"
+            @click="showOptionalDocs = !showOptionalDocs"
+          >
+            <span>{{ t('pharmacy.register.optionalDocsSection') }}</span>
+            <ChevronUp v-if="showOptionalDocs" class="size-5 text-muted-foreground" aria-hidden="true" />
+            <ChevronDown v-else class="size-5 text-muted-foreground" aria-hidden="true" />
+          </Button>
+          <div
+            v-if="showOptionalDocs"
+            class="flex flex-col divide-y divide-border border-t border-border px-4 pb-4 pt-1"
+          >
+            <div
+              v-for="docType in OPTIONAL_DOCS"
+              :key="docType"
+              class="flex items-center justify-between gap-3 py-2.5 last:pb-0"
+            >
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span
+                  v-if="uploadedDocuments[docType]"
+                  class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-success-container text-on-success-container"
+                  aria-hidden="true"
+                >
+                  <CheckCircle2 class="size-[18px]" />
+                </span>
+                <div class="flex min-w-0 flex-col gap-0.5">
+                  <p class="truncate text-sm text-foreground">
+                    {{ t(`pharmacy.register.docs.${docType}`) }}
+                  </p>
+                  <p
+                    v-if="uploadedDocuments[docType]"
+                    class="truncate text-xs text-primary tabular-nums"
+                  >
+                    {{ uploadedDocuments[docType]!.fileName }} ·
+                    {{ formatFileSize(uploadedDocuments[docType]!.sizeBytes) }}
+                  </p>
+                </div>
+              </div>
+              <Button
+                v-if="uploadedDocuments[docType]"
+                type="button"
+                variant="ghost"
+                size="icon"
+                :aria-label="t('pharmacy.register.removeFile')"
+                class="-mr-2 size-12 shrink-0 rounded-full text-muted-foreground hover:bg-secondary hover:text-error"
+                @click="removeDocument(docType)"
+              >
+                <Trash2 class="size-5" aria-hidden="true" />
+              </Button>
+              <Button
+                v-else
+                type="button"
+                variant="secondary"
+                :disabled="uploadingDocType === docType"
+                class="min-h-12 shrink-0 gap-1.5 rounded-full px-3 text-xs font-semibold text-primary hover:bg-primary-container"
+                @click="triggerDocumentPicker(docType)"
+              >
+                <Upload class="size-[18px]" aria-hidden="true" />
+                {{
+                  uploadingDocType === docType
+                    ? t('pharmacy.register.uploadingFile')
+                    : t('pharmacy.register.addFile')
+                }}
+              </Button>
+            </div>
+          </div>
+        </Card>
 
         <p v-if="documentError" class="text-sm text-error" role="alert">{{ documentError }}</p>
         <p v-if="submitError" class="text-sm text-error" role="alert">{{ submitError }}</p>

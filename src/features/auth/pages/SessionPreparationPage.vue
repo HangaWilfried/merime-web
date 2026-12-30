@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
-import { CheckCircle2, Circle, CloudOff, Loader2, ShieldCheck } from '@lucide/vue'
+import { CheckCircle2, Circle, CloudOff, Loader2 } from '@lucide/vue'
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { cn } from '@/shared/lib/utils'
-import { Button, buttonVariants, Card } from '@/shared/ui'
+import { Button } from '@/shared/ui'
+import { resolvePostAuthTarget } from '../lib/post-auth-redirect'
 import { getSession, SessionError } from '../services/auth-api'
 
 const { t } = useI18n()
@@ -17,10 +17,18 @@ const sessionQuery = useQuery({
   retry: false,
 })
 
-const user = computed(() => sessionQuery.data.value)
-const isLoading = computed(() => sessionQuery.isPending.value)
-const isAdmin = computed(() => user.value?.platformRole === 'ADMIN')
 const errorMessage = computed(() => (sessionQuery.error.value ? t('auth.session.unavailable') : ''))
+const showLoading = computed(() => !errorMessage.value)
+
+watch(
+  () => sessionQuery.data.value,
+  (currentUser) => {
+    if (currentUser) {
+      void router.replace(resolvePostAuthTarget(currentUser))
+    }
+  },
+  { immediate: true },
+)
 
 watch(
   () => sessionQuery.error.value,
@@ -37,30 +45,41 @@ async function retrySession(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex min-h-screen w-full flex-col bg-background">
+  <div class="mx-auto flex min-h-screen w-full max-w-[390px] flex-col bg-background">
     <main
-      class="mx-auto flex w-full max-w-[390px] flex-1 flex-col items-center justify-center px-4 py-8 lg:max-w-md"
+      class="flex flex-1 flex-col items-center justify-center px-4 py-8"
       aria-live="polite"
     >
-      <!-- État nominal : préparation de la session -->
+      <!-- État nominal : préparation de la session (fidèle au design Stitch) -->
       <section
-        v-if="isLoading"
+        v-if="showLoading"
         :aria-label="t('auth.session.loadingTitle')"
         class="flex w-full flex-col items-center gap-6 text-center"
       >
         <div class="flex flex-col items-center gap-4">
-          <div
-            class="inline-flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm"
-            aria-hidden="true"
-          >
-            <ShieldCheck class="size-8" />
-          </div>
+          <span class="inline-flex items-baseline text-primary select-none" :aria-label="t('auth.session.brand')">
+            <svg class="h-10 w-12 shrink-0 translate-y-0.5" viewBox="0 0 52 44" fill="none" aria-hidden="true">
+              <path
+                d="M 6 38 C 6 15, 10 6, 16 6 C 21.5 6, 24.5 18, 26 32 C 27.5 18, 30.5 6, 36 6 C 42 6, 46 15, 46 38"
+                stroke="currentColor"
+                stroke-width="7.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span
+              class="-ml-px text-[54px] leading-[54px] font-bold tracking-[-0.02em]"
+              style="font-family: 'Fredoka', sans-serif"
+            >
+              erime
+            </span>
+          </span>
 
           <div class="flex max-w-prose flex-col items-center gap-1">
-            <h1 class="text-xl font-semibold tracking-tight text-foreground">
+            <h1 class="text-xl font-semibold tracking-tight text-foreground text-balance">
               {{ t('auth.session.loadingTitle') }}
             </h1>
-            <p class="text-sm text-muted-foreground">
+            <p class="text-sm text-muted-foreground text-pretty">
               {{ t('auth.session.loadingSubtitle') }}
             </p>
           </div>
@@ -72,66 +91,39 @@ async function retrySession(): Promise<void> {
           aria-busy="true"
           class="h-1 w-48 overflow-hidden rounded-full bg-surface-variant"
         >
-          <div class="h-full w-2/3 animate-pulse rounded-full bg-primary" />
+          <div class="animate-m3-progress h-full w-full rounded-full bg-primary" />
         </div>
 
-        <Card class="w-full p-4 text-left">
-          <ul :aria-label="t('auth.session.stepsLabel')" class="flex flex-col gap-3">
-            <li class="flex items-center gap-3">
-              <CheckCircle2 class="size-5 shrink-0 text-success" aria-hidden="true" />
-              <span class="text-sm text-foreground">
-                {{ t('auth.session.stepAccountVerified') }}
-              </span>
-            </li>
-            <li class="flex items-center gap-3">
-              <Loader2 class="size-5 shrink-0 animate-spin text-primary" aria-hidden="true" />
-              <span class="text-sm text-foreground">
-                {{ t('auth.session.stepLoadingReservations') }}
-              </span>
-            </li>
-            <li class="flex items-center gap-3">
-              <Circle class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span class="text-sm text-muted-foreground">
-                {{ t('auth.session.stepSyncPreferences') }}
-              </span>
-            </li>
-          </ul>
-        </Card>
+        <ul
+          :aria-label="t('auth.session.stepsLabel')"
+          class="flex w-full flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-left"
+        >
+          <li class="flex items-center gap-3">
+            <CheckCircle2 class="size-5 shrink-0 text-success" aria-hidden="true" />
+            <span class="text-sm text-foreground">
+              {{ t('auth.session.stepAccountVerified') }}
+            </span>
+          </li>
+          <li class="flex items-center gap-3">
+            <Loader2 class="size-5 shrink-0 animate-spin text-primary" aria-hidden="true" />
+            <span class="text-sm text-foreground">
+              {{ t('auth.session.stepLoadingReservations') }}
+            </span>
+          </li>
+          <li class="flex items-center gap-3">
+            <Circle class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span class="text-sm text-muted-foreground">
+              {{ t('auth.session.stepSyncPreferences') }}
+            </span>
+          </li>
+        </ul>
       </section>
 
-      <!-- Session prête -->
-      <Card
-        v-else-if="user"
-        class="flex w-full flex-col items-center gap-4 p-6 text-center shadow-xs"
-      >
-        <div
-          class="inline-flex size-12 items-center justify-center rounded-full bg-success-container text-on-success-container"
-          aria-hidden="true"
-        >
-          <CheckCircle2 class="size-6" />
-        </div>
-        <div class="flex flex-col gap-1">
-          <h1 class="text-xl font-semibold text-foreground">
-            {{ isAdmin ? t('auth.session.adminWorkspace') : t('auth.session.userWorkspace') }}
-          </h1>
-          <p class="text-sm text-muted-foreground">
-            {{ t('auth.session.welcome', { name: user.name }) }}
-          </p>
-          <p class="text-sm tabular-nums text-muted-foreground">{{ user.phone }}</p>
-        </div>
-        <RouterLink
-          :to="{ name: 'profile' }"
-          :class="cn(buttonVariants({ size: 'lg' }), 'w-full rounded-full')"
-        >
-          {{ t('auth.session.openProfile') }}
-        </RouterLink>
-      </Card>
-
-      <!-- État d'erreur -->
-      <Card
-        v-else-if="errorMessage"
+      <!-- État d'erreur (échec d'initialisation de session) -->
+      <section
+        v-else
         :aria-label="t('auth.session.errorTitle')"
-        class="flex w-full flex-col items-center gap-4 p-6 text-center"
+        class="flex w-full flex-col items-center gap-4 rounded-2xl border border-border bg-card p-6 text-center"
       >
         <span
           class="inline-flex size-12 items-center justify-center rounded-full bg-error-container text-on-error-container"
@@ -143,12 +135,14 @@ async function retrySession(): Promise<void> {
           <h2 class="text-base font-semibold text-foreground">
             {{ t('auth.session.errorTitle') }}
           </h2>
-          <p class="text-xs text-muted-foreground" role="alert">{{ errorMessage }}</p>
+          <p class="text-sm text-muted-foreground text-pretty" role="alert">
+            {{ errorMessage }}
+          </p>
         </div>
-        <Button type="button" size="lg" class="w-full rounded-full" @click="retrySession">
+        <Button type="button" size="lg" class="min-h-[48px] w-full rounded-full" @click="retrySession">
           {{ t('auth.session.retry') }}
         </Button>
-      </Card>
+      </section>
     </main>
   </div>
 </template>

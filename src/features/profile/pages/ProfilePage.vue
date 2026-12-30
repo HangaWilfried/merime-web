@@ -14,8 +14,8 @@ import {
 } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
-import { logout } from '@/features/auth'
+import { useRoute, useRouter } from 'vue-router'
+import { clearPostAuthRedirect, logout, setPostAuthRedirect } from '@/features/auth'
 import { AppShell } from '@/shared/layout'
 import { useLocale } from '@/shared/composables/useLocale'
 import { cn } from '@/shared/lib/utils'
@@ -39,6 +39,7 @@ import { useProfileNavItems } from '../lib/profile-nav'
 import { getMyProfile, myProfileQueryKey, ProfileError } from '../services/profile-api'
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
 const { toggleLocale } = useLocale()
@@ -52,6 +53,7 @@ const profileQuery = useQuery({
 const logoutMutation = useMutation({
   mutationFn: logout,
   onSuccess: async () => {
+    clearPostAuthRedirect()
     queryClient.clear()
     await router.replace({ name: 'login' })
   },
@@ -123,6 +125,7 @@ watch(
   () => profileQuery.error.value,
   (error) => {
     if (error instanceof ProfileError && error.reason === 'unauthenticated') {
+      setPostAuthRedirect(route.fullPath)
       void router.replace({ name: 'login' })
     }
   },

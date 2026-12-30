@@ -378,6 +378,39 @@
           "Pharmacies"
         ]
       }
+    },
+    "/api/v1/admin/dashboard": {
+      "get": {
+        "operationId": "AdminController_getDashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDashboardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Récupérer les indicateurs du tableau de bord administrateur",
+        "tags": [
+          "Admin"
+        ]
+      }
     }
   },
   "info": {
@@ -925,6 +958,117 @@
           "pharmacistName",
           "onpcNumber",
           "documents"
+        ]
+      },
+      "AdminDailyCountDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-30"
+          },
+          "count": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "date",
+          "count"
+        ]
+      },
+      "AdminPendingPharmacyItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Pharmacie Saint-Luc"
+          },
+          "city": {
+            "type": "string",
+            "example": "Douala"
+          },
+          "neighborhood": {
+            "type": "string",
+            "example": "Akwa"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_VERIFICATION",
+              "ACTION_REQUIRED",
+              "ACTIVE",
+              "REJECTED",
+              "SUSPENDED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "neighborhood",
+          "status",
+          "createdAt"
+        ]
+      },
+      "AdminDashboardDto": {
+        "type": "object",
+        "properties": {
+          "pendingApplicationsCount": {
+            "type": "number",
+            "example": 3
+          },
+          "activePharmaciesCount": {
+            "type": "number",
+            "example": 142
+          },
+          "suspendedPharmaciesCount": {
+            "type": "number",
+            "example": 4
+          },
+          "searches7d": {
+            "type": "number",
+            "example": 0
+          },
+          "reservations7d": {
+            "type": "number",
+            "example": 0
+          },
+          "reservationsByDay": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminDailyCountDto"
+            }
+          },
+          "recentPendingPharmacies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPendingPharmacyItemDto"
+            }
+          },
+          "unreadNotificationsCount": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "pendingApplicationsCount",
+          "activePharmaciesCount",
+          "suspendedPharmaciesCount",
+          "searches7d",
+          "reservations7d",
+          "reservationsByDay",
+          "recentPendingPharmacies",
+          "unreadNotificationsCount"
         ]
       }
     }

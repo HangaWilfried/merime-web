@@ -207,6 +207,31 @@ export type CreatePharmacyDto = {
     documents: Array<CreatePharmacyDocumentDto>;
 };
 
+export type AdminDailyCountDto = {
+    date: string;
+    count: number;
+};
+
+export type AdminPendingPharmacyItemDto = {
+    id: string;
+    name: string;
+    city: string;
+    neighborhood: string;
+    status: 'PENDING_VERIFICATION' | 'ACTION_REQUIRED' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED';
+    createdAt: string;
+};
+
+export type AdminDashboardDto = {
+    pendingApplicationsCount: number;
+    activePharmaciesCount: number;
+    suspendedPharmaciesCount: number;
+    searches7d: number;
+    reservations7d: number;
+    reservationsByDay: Array<AdminDailyCountDto>;
+    recentPendingPharmacies: Array<AdminPendingPharmacyItemDto>;
+    unreadNotificationsCount: number;
+};
+
 export type AppControllerGetHelloData = {
     body?: never;
     path?: never;
@@ -475,3 +500,27 @@ export type PharmaciesControllerCreatePharmacyResponses = {
 };
 
 export type PharmaciesControllerCreatePharmacyResponse = PharmaciesControllerCreatePharmacyResponses[keyof PharmaciesControllerCreatePharmacyResponses];
+
+export type AdminControllerGetDashboardData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/dashboard';
+};
+
+export type AdminControllerGetDashboardErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+};
+
+export type AdminControllerGetDashboardResponses = {
+    200: AdminDashboardDto;
+};
+
+export type AdminControllerGetDashboardResponse = AdminControllerGetDashboardResponses[keyof AdminControllerGetDashboardResponses];

@@ -5,7 +5,8 @@ import { ArrowLeft, Camera, Trash2 } from '@lucide/vue'
 import { useForm } from 'vee-validate'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { setPostAuthRedirect } from '@/features/auth'
 import type { UpdateMyProfileDto } from '@/shared/api/generated/types.gen'
 import { AppShell } from '@/shared/layout'
 import {
@@ -35,6 +36,7 @@ const ALLOWED_AVATAR_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/web
 const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
 const navItems = useProfileNavItems()
@@ -164,6 +166,7 @@ async function handleAvatarSelected(event: Event): Promise<void> {
     pendingAvatarStorageKey.value = storageKey
   } catch (error) {
     if (error instanceof ProfileError && error.reason === 'unauthenticated') {
+      setPostAuthRedirect(route.fullPath)
       void router.replace({ name: 'login' })
       return
     }
@@ -242,6 +245,7 @@ watch(
         (error) => error instanceof ProfileError && error.reason === 'unauthenticated',
       )
     ) {
+      setPostAuthRedirect(route.fullPath)
       void router.replace({ name: 'login' })
     }
   },

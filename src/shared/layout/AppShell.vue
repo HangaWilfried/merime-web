@@ -13,6 +13,8 @@ export interface AppNavItem {
   label: string
   to: string | { name: string }
   icon?: Component
+  activeIcon?: Component
+  activeStyle?: 'fill' | 'stroke'
   activeNames?: string[]
 }
 
@@ -66,6 +68,18 @@ function isActive(item: AppNavItem): boolean {
   }
   return route.name === item.to.name
 }
+
+function navIcon(item: AppNavItem): Component | undefined {
+  return isActive(item) && item.activeIcon ? item.activeIcon : item.icon
+}
+
+function isIconFilled(item: AppNavItem): boolean {
+  return isActive(item) && (item.activeStyle ?? 'fill') === 'fill'
+}
+
+function navIconStrokeWidth(item: AppNavItem): number {
+  return isActive(item) && item.activeStyle === 'stroke' ? 2.6 : 2
+}
 </script>
 
 <template>
@@ -91,6 +105,7 @@ function isActive(item: AppNavItem): boolean {
           v-for="item in props.navItems"
           :key="item.id"
           :to="item.to"
+          :aria-current="isActive(item) ? 'page' : undefined"
           :class="
             cn(
               'flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm font-medium transition-colors',
@@ -100,7 +115,14 @@ function isActive(item: AppNavItem): boolean {
             )
           "
         >
-          <component :is="item.icon" v-if="item.icon" class="size-4 shrink-0" aria-hidden="true" />
+          <component
+            :is="navIcon(item)"
+            v-if="navIcon(item)"
+            :fill="isIconFilled(item) ? 'currentColor' : 'none'"
+            :stroke-width="navIconStrokeWidth(item)"
+            :class="cn('size-4 shrink-0', isIconFilled(item) && 'fill-current')"
+            aria-hidden="true"
+          />
           <span>{{ item.label }}</span>
         </RouterLink>
       </nav>
@@ -207,7 +229,14 @@ function isActive(item: AppNavItem): boolean {
             )
           "
         >
-          <component :is="item.icon" v-if="item.icon" class="size-[22px] shrink-0" aria-hidden="true" />
+          <component
+            :is="navIcon(item)"
+            v-if="navIcon(item)"
+            :fill="isIconFilled(item) ? 'currentColor' : 'none'"
+            :stroke-width="navIconStrokeWidth(item)"
+            :class="cn('size-[22px] shrink-0', isIconFilled(item) && 'fill-current')"
+            aria-hidden="true"
+          />
         </span>
         <span :class="cn('truncate', isActive(item) ? 'text-foreground' : 'text-muted-foreground')">
           {{ item.label }}

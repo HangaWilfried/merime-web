@@ -20,7 +20,9 @@ vi.mock('../services/profile-api', () => ({
 }))
 
 vi.mock('@/features/auth', () => ({
+  clearPostAuthRedirect: vi.fn<() => void>(),
   logout: logoutMock,
+  setPostAuthRedirect: vi.fn<(path: string) => void>(),
 }))
 
 async function mountProfilePage(profile: UserProfileDto) {
