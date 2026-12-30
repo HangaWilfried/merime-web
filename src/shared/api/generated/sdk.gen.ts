@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses, UsersControllerGetMyProfileData, UsersControllerGetMyProfileErrors, UsersControllerGetMyProfileResponses, UsersControllerUpdateMyProfileData, UsersControllerUpdateMyProfileErrors, UsersControllerUpdateMyProfileResponses } from './types.gen';
+import type { AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses, PharmaciesControllerCreatePharmacyData, PharmaciesControllerCreatePharmacyErrors, PharmaciesControllerCreatePharmacyResponses, PharmaciesControllerDeleteOnboardingDocumentData, PharmaciesControllerDeleteOnboardingDocumentErrors, PharmaciesControllerDeleteOnboardingDocumentResponses, PharmaciesControllerPresignDocumentUploadData, PharmaciesControllerPresignDocumentUploadErrors, PharmaciesControllerPresignDocumentUploadResponses, UsersControllerDeleteAvatarData, UsersControllerDeleteAvatarErrors, UsersControllerDeleteAvatarResponses, UsersControllerGetMyProfileData, UsersControllerGetMyProfileErrors, UsersControllerGetMyProfileResponses, UsersControllerPresignAvatarUploadData, UsersControllerPresignAvatarUploadErrors, UsersControllerPresignAvatarUploadResponses, UsersControllerUpdateMyProfileData, UsersControllerUpdateMyProfileErrors, UsersControllerUpdateMyProfileResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -73,6 +73,83 @@ export const usersControllerUpdateMyProfile = <ThrowOnError extends boolean = fa
             type: 'apiKey'
         }],
     url: '/api/v1/users/me',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Générer une URL pré-signée S3 pour téléverser la photo de profil
+ */
+export const usersControllerPresignAvatarUpload = <ThrowOnError extends boolean = false>(options: Options<UsersControllerPresignAvatarUploadData, ThrowOnError>): RequestResult<UsersControllerPresignAvatarUploadResponses, UsersControllerPresignAvatarUploadErrors, ThrowOnError> => (options.client ?? client).post<UsersControllerPresignAvatarUploadResponses, UsersControllerPresignAvatarUploadErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/users/me/avatar/presign',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Supprimer la photo de profil du stockage S3 et de la base
+ */
+export const usersControllerDeleteAvatar = <ThrowOnError extends boolean = false>(options?: Options<UsersControllerDeleteAvatarData, ThrowOnError>): RequestResult<UsersControllerDeleteAvatarResponses, UsersControllerDeleteAvatarErrors, ThrowOnError> => (options?.client ?? client).delete<UsersControllerDeleteAvatarResponses, UsersControllerDeleteAvatarErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/users/me/avatar',
+    ...options
+});
+
+/**
+ * Générer une URL pré-signée S3 pour téléverser une pièce justificative
+ */
+export const pharmaciesControllerPresignDocumentUpload = <ThrowOnError extends boolean = false>(options: Options<PharmaciesControllerPresignDocumentUploadData, ThrowOnError>): RequestResult<PharmaciesControllerPresignDocumentUploadResponses, PharmaciesControllerPresignDocumentUploadErrors, ThrowOnError> => (options.client ?? client).post<PharmaciesControllerPresignDocumentUploadResponses, PharmaciesControllerPresignDocumentUploadErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/pharmacies/documents/presign',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Supprimer un document d'onboarding téléversé sur S3 avant soumission
+ */
+export const pharmaciesControllerDeleteOnboardingDocument = <ThrowOnError extends boolean = false>(options: Options<PharmaciesControllerDeleteOnboardingDocumentData, ThrowOnError>): RequestResult<PharmaciesControllerDeleteOnboardingDocumentResponses, PharmaciesControllerDeleteOnboardingDocumentErrors, ThrowOnError> => (options.client ?? client).delete<PharmaciesControllerDeleteOnboardingDocumentResponses, PharmaciesControllerDeleteOnboardingDocumentErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/pharmacies/documents',
+    ...options
+});
+
+/**
+ * Enregistrer une nouvelle pharmacie et soumettre son dossier d'agrément
+ */
+export const pharmaciesControllerCreatePharmacy = <ThrowOnError extends boolean = false>(options: Options<PharmaciesControllerCreatePharmacyData, ThrowOnError>): RequestResult<PharmaciesControllerCreatePharmacyResponses, PharmaciesControllerCreatePharmacyErrors, ThrowOnError> => (options.client ?? client).post<PharmaciesControllerCreatePharmacyResponses, PharmaciesControllerCreatePharmacyErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/pharmacies',
     ...options,
     headers: {
         'Content-Type': 'application/json',

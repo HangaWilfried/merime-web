@@ -5,7 +5,6 @@ import {
   Bell,
   ChevronRight,
   Clock,
-  Cross,
   Globe,
   LogOut,
   Mail,
@@ -13,7 +12,7 @@ import {
   Phone,
   Settings,
 } from '@lucide/vue'
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { logout } from '@/features/auth'
@@ -59,6 +58,25 @@ const logoutMutation = useMutation({
 })
 
 const profile = computed(() => profileQuery.data.value)
+const selectedPharmacyId = ref<string | null>(null)
+const activePharmacy = computed(() => {
+  const list = profile.value?.pharmacies ?? []
+  if (list.length === 0) {
+    return null
+  }
+  return list.find((item) => item.id === selectedPharmacyId.value) ?? list[0]
+})
+
+function pharmacyStatusVariant(status: string): 'success' | 'warning' | 'destructive' {
+  if (status === 'ACTIVE') {
+    return 'success'
+  }
+  if (status === 'PENDING_VERIFICATION') {
+    return 'warning'
+  }
+  return 'destructive'
+}
+
 const isAdmin = computed(() => profile.value?.platformRole === 'ADMIN')
 const headerUser = computed(() =>
   profile.value
@@ -157,7 +175,14 @@ function signOut(): void {
           class="flex items-center justify-between gap-3 p-4 lg:col-start-1 lg:row-start-1 lg:p-5"
         >
           <div class="flex min-w-0 items-center gap-3 lg:gap-4">
+            <img
+              v-if="profile.avatarUrl"
+              :src="profile.avatarUrl"
+              :alt="profile.name"
+              class="size-12 shrink-0 rounded-full object-cover"
+            />
             <div
+              v-else
               class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-container text-base font-semibold text-on-primary-container"
               aria-hidden="true"
             >
@@ -286,22 +311,100 @@ function signOut(): void {
           class="overflow-hidden lg:col-start-2 lg:row-start-2"
         >
           <RouterLink
-            :to="{ name: 'session-preparation' }"
+            v-if="!activePharmacy"
+            :to="{ name: 'pharmacy-register' }"
             class="flex min-h-14 items-center justify-between gap-3 px-4 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary lg:px-5"
           >
-            <span class="flex min-w-0 items-center gap-3">
-              <span
-                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-primary"
-                aria-hidden="true"
-              >
-                <Cross class="size-5" />
-              </span>
-              <span class="truncate text-sm font-semibold text-primary">
-                {{ t('profile.pharmacy.register') }}
-              </span>
+            <span class="truncate text-sm font-semibold text-primary">
+              {{ t('profile.pharmacy.register') }}
             </span>
             <ChevronRight class="size-[18px] shrink-0 text-primary" aria-hidden="true" />
           </RouterLink>
+
+          <div
+            v-else
+            class="flex min-h-16 items-center justify-between gap-3 p-4 lg:p-5"
+          >
+            <RouterLink
+              :to="{ name: 'pharmacy-register' }"
+              class="flex min-w-0 flex-1 flex-col gap-1 rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <span class="truncate text-sm font-semibold text-foreground">
+                {{ activePharmacy.name }}
+              </span>
+              <span class="truncate text-xs text-muted-foreground">
+                {{ activePharmacy.neighborhood }}, {{ activePharmacy.city }}
+              </span>
+              <Badge
+                :variant="pharmacyStatusVariant(activePharmacy.status)"
+                class="self-start"
+              >
+                {{ t(`profile.pharmacy.statuses.${activePharmacy.status}`) }}
+              </Badge>
+            </RouterLink>
+
+            <AlertDialog v-if="profile.pharmacies.length > 1">
+              <AlertDialogTrigger as-child>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  class="min-h-12 shrink-0 gap-1 px-2 text-xs font-semibold text-primary tabular-nums hover:bg-transparent hover:opacity-80"
+                >
+                  <span>{{ t('profile.pharmacy.change', { count: profile.pharmacies.length }) }}</span>
+                  <ChevronRight class="size-[18px]" aria-hidden="true" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{{ t('profile.pharmacy.selectTitle') }}</AlertDialogTitle>
+                </AlertDialogHeader>
+                <div class="flex flex-col gap-2">
+                  <AlertDialogAction
+                    v-for="item in profile.pharmacies"
+                    :key="item.id"
+                    variant="outline"
+                    class="h-auto justify-between rounded-xl px-3 py-2.5 text-left"
+                    @click="selectedPharmacyId = item.id"
+                  >
+                    <span class="flex min-w-0 flex-col">
+                      <span class="truncate text-sm font-semibold text-foreground">{{ item.name }}</span>
+                      <span class="truncate text-xs text-muted-foreground">
+                        {{ item.neighborhood }}, {{ item.city }}
+                      </span>
+                    </span>
+                    <Badge :variant="pharmacyStatusVariant(item.status)" class="shrink-0">
+                      {{ t(`profile.pharmacy.statuses.${item.status}`) }}
+                    </Badge>
+                  </AlertDialogAction>
+                  <RouterLink
+                    :to="{ name: 'pharmacy-register' }"
+                    :class="
+                      cn(
+                        buttonVariants({ variant: 'secondary' }),
+                        'mt-1 min-h-11 w-full rounded-full text-xs font-semibold text-primary',
+                      )
+                    "
+                  >
+                    {{ t('profile.pharmacy.registerAnother') }}
+                  </RouterLink>
+                </div>
+                <AlertDialogFooter>
+                  <AlertDialogCancel class="rounded-full">
+                    {{ t('profile.logoutCancel') }}
+                  </AlertDialogCancel>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+
+            <RouterLink
+              v-else
+              :to="{ name: 'pharmacy-register' }"
+              :aria-label="activePharmacy.name"
+              class="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
+            >
+              <ChevronRight class="size-[18px]" aria-hidden="true" />
+            </RouterLink>
+          </div>
         </Card>
 
         <!-- 5. Action basse : Déconnexion (mobile #5, desktop gauche #3) -->

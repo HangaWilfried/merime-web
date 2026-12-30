@@ -30,6 +30,7 @@ async function mountProfilePage(profile: UserProfileDto) {
     routes: [
       { path: '/profil', name: 'profile', component: ProfilePage },
       { path: '/profil/modifier', name: 'profile-edit', component: { template: '<div />' } },
+      { path: '/pharmacie/enregistrer', name: 'pharmacy-register', component: { template: '<div />' } },
       {
         path: '/session/preparation',
         name: 'session-preparation',
@@ -70,6 +71,17 @@ describe('ProfilePage', () => {
       email: 'patient@example.com',
       city: 'Douala',
       neighborhood: 'Akwa',
+      avatarUrl: null,
+      pharmacies: [
+        {
+          id: '00000000-0000-4000-8000-000000000099',
+          name: "Pharmacie d'Akwa",
+          city: 'Douala',
+          neighborhood: 'Akwa',
+          status: 'PENDING_VERIFICATION',
+          role: 'OWNER',
+        },
+      ],
     })
 
     expect(wrapper.text()).toContain('Patient Merime')
@@ -80,7 +92,8 @@ describe('ProfilePage', () => {
     expect(wrapper.text()).toContain('Session en cours')
     expect(wrapper.text()).toContain('Pass actif')
     expect(wrapper.text()).toContain('Notifications')
-    expect(wrapper.text()).toContain('Enregistrer ma pharmacie')
+    expect(wrapper.text()).toContain("Pharmacie d'Akwa")
+    expect(wrapper.text()).toContain('En vérification')
     expect(wrapper.text()).toContain('Déconnexion')
     expect(wrapper.find('aside[aria-label="Navigation principale"]').exists()).toBe(true)
     expect(wrapper.find('nav[aria-label="Navigation mobile"]').exists()).toBe(true)
@@ -95,6 +108,8 @@ describe('ProfilePage', () => {
       email: 'admin@example.com',
       city: null,
       neighborhood: null,
+      avatarUrl: null,
+      pharmacies: [],
     })
 
     expect(wrapper.text()).toContain('Profil')
@@ -113,6 +128,8 @@ describe('ProfilePage', () => {
       email: 'patient@example.com',
       city: 'Douala',
       neighborhood: 'Akwa',
+      avatarUrl: null,
+      pharmacies: [],
     })
 
     const trigger = wrapper.findAll('button').find((btn) => btn.text().includes('Déconnexion'))

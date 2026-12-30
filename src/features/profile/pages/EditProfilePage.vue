@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toTypedSchema } from '@vee-validate/yup'
-import { ArrowLeft, Camera } from '@lucide/vue'
+import { ArrowLeft, Camera, Trash2 } from '@lucide/vue'
 import { useForm } from 'vee-validate'
-import { computed, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import type { UpdateMyProfileDto } from '@/shared/api/generated/types.gen'
@@ -22,12 +22,17 @@ import {
 import { formatCameroonNationalNumber, formatCameroonPhone } from '../lib/phone-format'
 import { useProfileNavItems } from '../lib/profile-nav'
 import {
+  deleteUserAvatar,
   getMyProfile,
   myProfileQueryKey,
   ProfileError,
   updateMyProfile,
+  uploadUserAvatar,
 } from '../services/profile-api'
 import { createProfileSchema } from '../validation/profile-schema'
+
+const ALLOWED_AVATAR_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024
 
 const { t } = useI18n()
 const router = useRouter()
@@ -104,11 +109,94 @@ const neighborhoodOptions = computed(() =>
     : neighborhoods,
 )
 const loadError = computed(() => (profileQuery.error.value ? t('profile.loadFailed') : ''))
+const avatarInputRef = ref<HTMLInputElement | null>(null)
+const pendingAvatarStorageKey = ref<string | null | undefined>(undefined)
+const localAvatarPreviewUrl = ref<string | null>(null)
+const avatarError = ref('')
+const isUploadingAvatar = ref(false)
+
+const displayedAvatarUrl = computed(() => {
+  if (pendingAvatarStorageKey.value === null) {
+    return null
+  }
+  return localAvatarPreviewUrl.value ?? profile.value?.avatarUrl ?? null
+})
+
+function revokeLocalPreview(): void {
+  if (localAvatarPreviewUrl.value) {
+    URL.revokeObjectURL(localAvatarPreviewUrl.value)
+    localAvatarPreviewUrl.value = null
+  }
+}
+
+onBeforeUnmount(() => {
+  revokeLocalPreview()
+})
+
+function openAvatarPicker(): void {
+  avatarError.value = ''
+  avatarInputRef.value?.click()
+}
+
+async function handleAvatarSelected(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) {
+    return
+  }
+
+  avatarError.value = ''
+  if (!ALLOWED_AVATAR_MIME_TYPES.has(file.type.toLowerCase())) {
+    avatarError.value = t('profile.photoInvalidType')
+    return
+  }
+  if (file.size < 1 || file.size > MAX_AVATAR_SIZE_BYTES) {
+    avatarError.value = t('profile.photoTooLarge')
+    return
+  }
+
+  isUploadingAvatar.value = true
+  try {
+    const storageKey = await uploadUserAvatar(file)
+    revokeLocalPreview()
+    localAvatarPreviewUrl.value = URL.createObjectURL(file)
+    pendingAvatarStorageKey.value = storageKey
+  } catch (error) {
+    if (error instanceof ProfileError && error.reason === 'unauthenticated') {
+      void router.replace({ name: 'login' })
+      return
+    }
+    avatarError.value = t('profile.photoUploadFailed')
+  } finally {
+    isUploadingAvatar.value = false
+  }
+}
+
+async function removeAvatar(): Promise<void> {
+  avatarError.value = ''
+  revokeLocalPreview()
+  const unsavedKey =
+    typeof pendingAvatarStorageKey.value === 'string' ? pendingAvatarStorageKey.value : null
+  pendingAvatarStorageKey.value = null
+  if (unsavedKey) {
+    try {
+      await deleteUserAvatar(unsavedKey)
+    } catch {
+      // L'objet temporaire S3 sera ignoré côté profil si la suppression distante échoue.
+    }
+  }
+}
+
 const updateError = computed(() => {
   if (updateMutation.error.value instanceof ProfileError) {
-    return updateMutation.error.value.reason === 'phone-conflict'
-      ? t('profile.phoneConflict')
-      : t('profile.updateFailed')
+    if (updateMutation.error.value.reason === 'phone-conflict') {
+      return t('profile.phoneConflict')
+    }
+    if (updateMutation.error.value.reason === 'avatar-invalid') {
+      return t('profile.photoVerifyFailed')
+    }
+    return t('profile.updateFailed')
   }
   return updateMutation.error.value ? t('profile.updateFailed') : ''
 })
@@ -170,6 +258,9 @@ const submitProfile = handleSubmit((values) => {
     update.city = values.city || null
     update.neighborhood = values.neighborhood || null
   }
+  if (pendingAvatarStorageKey.value !== undefined) {
+    update.avatarStorageKey = pendingAvatarStorageKey.value
+  }
   updateMutation.mutate(update)
 })
 
@@ -216,25 +307,54 @@ async function retryProfile(): Promise<void> {
           :aria-label="t('profile.photoSection')"
           class="flex flex-col items-center gap-2 pt-2"
         >
+          <img
+            v-if="displayedAvatarUrl"
+            :src="displayedAvatarUrl"
+            :alt="t('profile.photoPreviewAlt')"
+            class="size-20 rounded-full object-cover"
+          />
           <div
+            v-else
             class="inline-flex size-20 items-center justify-center rounded-full bg-primary-container text-2xl font-bold text-on-primary-container"
             aria-hidden="true"
           >
             {{ initials }}
           </div>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled
-            :aria-describedby="'profile-photo-unavailable'"
-            class="min-h-12 gap-1 rounded-full px-3 text-xs font-semibold text-primary"
-          >
-            <Camera class="size-[18px]" aria-hidden="true" />
-            {{ t('profile.changePhoto') }}
-          </Button>
-          <span id="profile-photo-unavailable" class="sr-only">
-            {{ t('profile.photoUnavailable') }}
-          </span>
+          <!-- eslint-disable-next-line vue/no-restricted-html-elements -- sélecteur de fichier natif masqué pour l'upload S3 -->
+          <input
+            ref="avatarInputRef"
+            id="profile-avatar-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="sr-only"
+            @change="handleAvatarSelected"
+          />
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              :disabled="isUploadingAvatar || updateMutation.isPending.value"
+              class="min-h-12 gap-1 rounded-full px-3 text-xs font-semibold text-primary"
+              @click="openAvatarPicker"
+            >
+              <Camera class="size-[18px]" aria-hidden="true" />
+              {{ isUploadingAvatar ? t('profile.uploadingPhoto') : t('profile.changePhoto') }}
+            </Button>
+            <Button
+              v-if="displayedAvatarUrl"
+              type="button"
+              variant="ghost"
+              :disabled="isUploadingAvatar || updateMutation.isPending.value"
+              class="min-h-12 gap-1 rounded-full px-3 text-xs font-semibold text-error hover:bg-error-container hover:text-on-error-container"
+              @click="removeAvatar"
+            >
+              <Trash2 class="size-4" aria-hidden="true" />
+              {{ t('profile.removePhoto') }}
+            </Button>
+          </div>
+          <p v-if="avatarError" class="text-center text-xs text-error" role="alert">
+            {{ avatarError }}
+          </p>
         </section>
 
         <FormField id="profile-name" :label="t('profile.name')" :error="errors.name">

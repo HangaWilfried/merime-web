@@ -24,6 +24,15 @@ export type AuthLoginResponseDto = {
     redirectUrl: string;
 };
 
+export type UserPharmacySummaryDto = {
+    id: string;
+    name: string;
+    city: string;
+    neighborhood: string;
+    status: 'PENDING_VERIFICATION' | 'ACTION_REQUIRED' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED';
+    role: 'OWNER' | 'PHARMACIST' | 'STAFF';
+};
+
 export type UserProfileDto = {
     id: string;
     name: string;
@@ -32,6 +41,41 @@ export type UserProfileDto = {
     email: string | null;
     city: string | null;
     neighborhood: string | null;
+    avatarUrl: string | null;
+    pharmacies: Array<UserPharmacySummaryDto>;
+};
+
+export type PresignUserAvatarDto = {
+    /**
+     * Nom du fichier image sélectionné par le client
+     */
+    fileName: string;
+    /**
+     * Type MIME image autorisé (JPEG, PNG ou WebP)
+     */
+    mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+    /**
+     * Taille du fichier en octets (max 5 Mo)
+     */
+    sizeBytes: number;
+};
+
+export type PresignedUserAvatarDto = {
+    /**
+     * URL pré-signée S3 pour téléverser la photo via HTTP PUT
+     */
+    uploadUrl: string;
+    /**
+     * Clé objet générée côté serveur à envoyer dans PATCH /api/v1/users/me
+     */
+    storageKey: string;
+    expiresAt: string;
+    /**
+     * En-têtes HTTP requis lors du PUT vers S3
+     */
+    requiredHeaders: {
+        [key: string]: unknown;
+    };
 };
 
 export type UpdateMyProfileDto = {
@@ -43,6 +87,124 @@ export type UpdateMyProfileDto = {
     email?: string | null;
     city?: string | null;
     neighborhood?: string | null;
+    /**
+     * Clé objet S3 obtenue via POST /api/v1/users/me/avatar/presign (ou null pour supprimer)
+     */
+    avatarStorageKey?: string | null;
+};
+
+export type PresignPharmacyDocumentDto = {
+    type: 'EXERCISE_AUTHORIZATION' | 'ONPC_ATTESTATION' | 'PROFESSIONAL_INSURANCE' | 'ONPC_RECEIPT' | 'OPENING_CONFORMITY' | 'RCCM_NIU';
+    /**
+     * Nom du fichier sélectionné par le client
+     */
+    fileName: string;
+    /**
+     * Type MIME autorisé (PDF ou image)
+     */
+    mimeType: 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp';
+    /**
+     * Taille du fichier en octets (max 10 Mo)
+     */
+    sizeBytes: number;
+};
+
+export type PresignedPharmacyDocumentDto = {
+    /**
+     * URL pré-signée S3 pour téléverser le fichier via HTTP PUT
+     */
+    uploadUrl: string;
+    /**
+     * Clé objet générée côté serveur à renvoyer à la soumission
+     */
+    storageKey: string;
+    expiresAt: string;
+    /**
+     * En-têtes HTTP requis lors du PUT vers S3
+     */
+    requiredHeaders: {
+        [key: string]: unknown;
+    };
+};
+
+export type CreatePharmacyScheduleDto = {
+    type: 'REGULAR' | 'GUARD';
+    dayOfWeek: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+    /**
+     * Heure de début au format HH:mm
+     */
+    openTime: string;
+    /**
+     * Heure de fin au format HH:mm
+     */
+    closeTime: string;
+};
+
+export type CreatePharmacyDocumentDto = {
+    type: 'EXERCISE_AUTHORIZATION' | 'ONPC_ATTESTATION' | 'PROFESSIONAL_INSURANCE' | 'ONPC_RECEIPT' | 'OPENING_CONFORMITY' | 'RCCM_NIU';
+    /**
+     * Nom du fichier fourni par le client
+     */
+    fileName: string;
+    /**
+     * Type MIME autorisé (PDF ou image)
+     */
+    mimeType: 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp';
+    /**
+     * Taille du fichier en octets (max 10 Mo)
+     */
+    sizeBytes: number;
+    /**
+     * Clé de stockage objet du document téléversé
+     */
+    storageKey: string;
+};
+
+export type CreatePharmacyDto = {
+    /**
+     * Nom officiel de la pharmacie (étape 1/3)
+     */
+    name: string;
+    /**
+     * Ville (étape 1/3)
+     */
+    city: string;
+    /**
+     * Quartier (étape 1/3)
+     */
+    neighborhood: string;
+    /**
+     * Téléphone du comptoir au format international E.164 (étape 1/3)
+     */
+    counterPhone: string;
+    /**
+     * Repère court de localisation (étape 2/3)
+     */
+    landmark: string;
+    /**
+     * Latitude GPS (étape 2/3)
+     */
+    latitude?: number;
+    /**
+     * Longitude GPS (étape 2/3)
+     */
+    longitude?: number;
+    /**
+     * Créneaux horaires d'ouverture et de garde (étape 2/3)
+     */
+    schedules: Array<CreatePharmacyScheduleDto>;
+    /**
+     * Nom du pharmacien responsable (étape 3/3)
+     */
+    pharmacistName: string;
+    /**
+     * Numéro d'inscription ONPC (étape 3/3)
+     */
+    onpcNumber: string;
+    /**
+     * Pièces justificatives obligatoires et complémentaires (étape 3/3)
+     */
+    documents: Array<CreatePharmacyDocumentDto>;
 };
 
 export type AppControllerGetHelloData = {
@@ -146,9 +308,17 @@ export type UsersControllerUpdateMyProfileErrors = {
      */
     401: unknown;
     /**
+     * Clé de stockage de photo non autorisée pour cet utilisateur
+     */
+    403: unknown;
+    /**
      * Le numéro de téléphone est déjà utilisé
      */
     409: unknown;
+    /**
+     * La photo de profil S3 est absente ou invalide
+     */
+    422: unknown;
 };
 
 export type UsersControllerUpdateMyProfileResponses = {
@@ -156,3 +326,152 @@ export type UsersControllerUpdateMyProfileResponses = {
 };
 
 export type UsersControllerUpdateMyProfileResponse = UsersControllerUpdateMyProfileResponses[keyof UsersControllerUpdateMyProfileResponses];
+
+export type UsersControllerPresignAvatarUploadData = {
+    body: PresignUserAvatarDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/me/avatar/presign';
+};
+
+export type UsersControllerPresignAvatarUploadErrors = {
+    /**
+     * Métadonnées de la photo invalides (taille, MIME ou nom)
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+};
+
+export type UsersControllerPresignAvatarUploadResponses = {
+    200: PresignedUserAvatarDto;
+};
+
+export type UsersControllerPresignAvatarUploadResponse = UsersControllerPresignAvatarUploadResponses[keyof UsersControllerPresignAvatarUploadResponses];
+
+export type UsersControllerDeleteAvatarData = {
+    body?: never;
+    path?: never;
+    query?: {
+        storageKey?: string;
+    };
+    url: '/api/v1/users/me/avatar';
+};
+
+export type UsersControllerDeleteAvatarErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Clé de stockage de photo non autorisée pour cet utilisateur
+     */
+    403: unknown;
+};
+
+export type UsersControllerDeleteAvatarResponses = {
+    /**
+     * Photo de profil supprimée
+     */
+    204: void;
+};
+
+export type UsersControllerDeleteAvatarResponse = UsersControllerDeleteAvatarResponses[keyof UsersControllerDeleteAvatarResponses];
+
+export type PharmaciesControllerPresignDocumentUploadData = {
+    body: PresignPharmacyDocumentDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/pharmacies/documents/presign';
+};
+
+export type PharmaciesControllerPresignDocumentUploadErrors = {
+    /**
+     * Métadonnées du fichier invalides (taille, MIME ou nom)
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+};
+
+export type PharmaciesControllerPresignDocumentUploadResponses = {
+    200: PresignedPharmacyDocumentDto;
+};
+
+export type PharmaciesControllerPresignDocumentUploadResponse = PharmaciesControllerPresignDocumentUploadResponses[keyof PharmaciesControllerPresignDocumentUploadResponses];
+
+export type PharmaciesControllerDeleteOnboardingDocumentData = {
+    body?: never;
+    path?: never;
+    query: {
+        storageKey: string;
+    };
+    url: '/api/v1/pharmacies/documents';
+};
+
+export type PharmaciesControllerDeleteOnboardingDocumentErrors = {
+    /**
+     * Clé de stockage manquante
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Clé de stockage non autorisée pour cet utilisateur
+     */
+    403: unknown;
+};
+
+export type PharmaciesControllerDeleteOnboardingDocumentResponses = {
+    /**
+     * Document supprimé
+     */
+    204: void;
+};
+
+export type PharmaciesControllerDeleteOnboardingDocumentResponse = PharmaciesControllerDeleteOnboardingDocumentResponses[keyof PharmaciesControllerDeleteOnboardingDocumentResponses];
+
+export type PharmaciesControllerCreatePharmacyData = {
+    body: CreatePharmacyDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/pharmacies';
+};
+
+export type PharmaciesControllerCreatePharmacyErrors = {
+    /**
+     * Données du formulaire ou créneaux invalides
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Clé de stockage documentaire non autorisée pour cet utilisateur
+     */
+    403: unknown;
+    /**
+     * Une pharmacie avec ce numéro ONPC existe déjà
+     */
+    409: unknown;
+    /**
+     * Pièces obligatoires, horaires réguliers manquants ou fichier S3 invalide
+     */
+    422: unknown;
+};
+
+export type PharmaciesControllerCreatePharmacyResponses = {
+    /**
+     * Pharmacie enregistrée avec succès
+     */
+    204: void;
+};
+
+export type PharmaciesControllerCreatePharmacyResponse = PharmaciesControllerCreatePharmacyResponses[keyof PharmaciesControllerCreatePharmacyResponses];

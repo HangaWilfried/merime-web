@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { authRoutes } from '@/features/auth'
+import { pharmacyRoutes } from '@/features/pharmacy'
 import { profileRoutes } from '@/features/profile'
 
 const router = createRouter({
@@ -8,6 +9,7 @@ const router = createRouter({
     { path: '/', redirect: { name: 'login' } },
     ...authRoutes,
     ...profileRoutes,
+    ...pharmacyRoutes,
     { path: '/:pathMatch(.*)*', redirect: { name: 'login' } },
   ],
 })
