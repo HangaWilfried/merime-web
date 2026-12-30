@@ -24,11 +24,13 @@ Avant toute modification, lire:
 - TypeScript strict
 - Vite
 - Tailwind CSS
+- shadcn-vue (`reka-ui`, `@lucide/vue`, composants dans `src/shared/ui/`)
 - PWA
 - Pinia
 - Vue Router
 - Vue I18n
-- Zod
+- VeeValidate + Yup (`@vee-validate/yup`) pour la validation des formulaires
+- Zod (données externes / API)
 - TanStack Query Vue
 - Hey API pour générer les clients depuis le contrat OpenAPI du backend
 - Vitest

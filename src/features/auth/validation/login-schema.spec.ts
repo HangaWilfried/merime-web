@@ -3,15 +3,17 @@ import { loginSchema } from './login-schema'
 
 describe('loginSchema', () => {
   it('accepts a nine-digit Cameroonian number and a non-empty password', () => {
-    expect(loginSchema.safeParse({ nationalNumber: '689001234', password: 'secret' }).success).toBe(
-      true,
+    expect(loginSchema.isValidSync({ nationalNumber: '689001234', password: 'secret' })).toBe(true)
+    expect(loginSchema.validateSync({ nationalNumber: '689 00 12 34', password: 'secret' })).toEqual(
+      {
+        nationalNumber: '689001234',
+        password: 'secret',
+      },
     )
   })
 
   it('rejects malformed phone numbers and empty passwords', () => {
-    expect(loginSchema.safeParse({ nationalNumber: '68901234', password: 'secret' }).success).toBe(
-      false,
-    )
-    expect(loginSchema.safeParse({ nationalNumber: '689001234', password: '' }).success).toBe(false)
+    expect(loginSchema.isValidSync({ nationalNumber: '68901234', password: 'secret' })).toBe(false)
+    expect(loginSchema.isValidSync({ nationalNumber: '689001234', password: '' })).toBe(false)
   })
 })

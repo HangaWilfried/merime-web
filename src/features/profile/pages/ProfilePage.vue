@@ -1,0 +1,350 @@
+<script setup lang="ts">
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import {
+  ArrowLeft,
+  Bell,
+  ChevronRight,
+  Clock,
+  Cross,
+  Globe,
+  LogOut,
+  Mail,
+  MapPin,
+  Phone,
+  Settings,
+} from '@lucide/vue'
+import { computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { logout } from '@/features/auth'
+import { AppShell } from '@/shared/layout'
+import { useLocale } from '@/shared/composables/useLocale'
+import { cn } from '@/shared/lib/utils'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  Badge,
+  Button,
+  buttonVariants,
+  Card,
+} from '@/shared/ui'
+import { formatCameroonPhone } from '../lib/phone-format'
+import { useProfileNavItems } from '../lib/profile-nav'
+import { getMyProfile, myProfileQueryKey, ProfileError } from '../services/profile-api'
+
+const { t } = useI18n()
+const router = useRouter()
+const queryClient = useQueryClient()
+const { toggleLocale } = useLocale()
+
+const profileQuery = useQuery({
+  queryKey: myProfileQueryKey,
+  queryFn: getMyProfile,
+  retry: false,
+})
+
+const logoutMutation = useMutation({
+  mutationFn: logout,
+  onSuccess: async () => {
+    queryClient.clear()
+    await router.replace({ name: 'login' })
+  },
+})
+
+const profile = computed(() => profileQuery.data.value)
+const isAdmin = computed(() => profile.value?.platformRole === 'ADMIN')
+const headerUser = computed(() =>
+  profile.value
+    ? {
+        name: profile.value.name,
+        subtitle: formatCameroonPhone(profile.value.phone),
+      }
+    : null,
+)
+
+const navItems = useProfileNavItems()
+
+const locationText = computed(() => {
+  const city = profile.value?.city
+  const neighborhood = profile.value?.neighborhood
+
+  if (city && neighborhood) {
+    return `${city} · ${neighborhood}`
+  }
+  return city || neighborhood || t('profile.locationMissing')
+})
+
+const sessionLocationText = computed(() => {
+  const city = profile.value?.city
+  return city
+    ? t('profile.sessionCard.connectedWithCity', { city })
+    : t('profile.sessionCard.connected')
+})
+
+const initials = computed(
+  () =>
+    profile.value?.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toLocaleUpperCase())
+      .join('') ?? '',
+)
+
+const loadError = computed(() => (profileQuery.error.value ? t('profile.loadFailed') : ''))
+const logoutError = computed(() => (logoutMutation.error.value ? t('profile.logoutFailed') : ''))
+
+watch(
+  () => profileQuery.error.value,
+  (error) => {
+    if (error instanceof ProfileError && error.reason === 'unauthenticated') {
+      void router.replace({ name: 'login' })
+    }
+  },
+)
+
+async function retryProfile(): Promise<void> {
+  await profileQuery.refetch()
+}
+
+function signOut(): void {
+  logoutMutation.mutate()
+}
+</script>
+
+<template>
+  <AppShell :title="t('profile.title')" :nav-items="navItems" :user="headerUser">
+    <template v-if="isAdmin" #header>
+      <RouterLink
+        :to="{ name: 'session-preparation' }"
+        :aria-label="t('profile.back')"
+        class="-ml-2 inline-flex size-11 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <ArrowLeft class="size-5" aria-hidden="true" />
+      </RouterLink>
+      <h1 class="truncate text-base font-semibold text-foreground lg:text-lg">
+        {{ t('profile.title') }}
+      </h1>
+    </template>
+
+    <div class="mx-auto flex w-full max-w-[390px] flex-col gap-6 lg:max-w-none" aria-live="polite">
+      <p v-if="profileQuery.isPending.value" class="py-8 text-center text-sm text-muted-foreground">
+        {{ t('profile.loading') }}
+      </p>
+
+      <div v-else-if="loadError" class="flex flex-col items-center gap-4 py-8 text-center">
+        <p class="text-sm text-error" role="alert">{{ loadError }}</p>
+        <Button type="button" size="lg" class="rounded-full" @click="retryProfile">
+          {{ t('profile.retry') }}
+        </Button>
+      </div>
+
+      <div
+        v-else-if="profile"
+        class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,13fr)_minmax(0,7fr)] lg:items-start lg:gap-6"
+      >
+        <!-- 1. En-tête identité (mobile #1, desktop gauche #1) -->
+        <Card
+          role="region"
+          :aria-label="isAdmin ? t('profile.adminIdentity') : t('profile.identity')"
+          class="flex items-center justify-between gap-3 p-4 lg:col-start-1 lg:row-start-1 lg:p-5"
+        >
+          <div class="flex min-w-0 items-center gap-3 lg:gap-4">
+            <div
+              class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-container text-base font-semibold text-on-primary-container"
+              aria-hidden="true"
+            >
+              {{ initials }}
+            </div>
+            <div class="flex min-w-0 flex-col gap-0.5 lg:gap-1">
+              <h2 class="truncate text-base font-semibold text-foreground">{{ profile.name }}</h2>
+              <p class="inline-flex max-w-full items-center gap-1 text-sm text-muted-foreground lg:gap-2">
+                <Phone class="size-[15px] shrink-0" aria-hidden="true" />
+                <span class="truncate tabular-nums">{{
+                  formatCameroonPhone(profile.phone)
+                }}</span>
+              </p>
+              <p class="inline-flex max-w-full items-center gap-1 text-xs text-muted-foreground lg:gap-2">
+                <Mail v-if="isAdmin" class="size-[15px] shrink-0" aria-hidden="true" />
+                <MapPin v-else class="size-[15px] shrink-0" aria-hidden="true" />
+                <span class="truncate">{{
+                  isAdmin ? profile.email || t('profile.emptyValue') : locationText
+                }}</span>
+              </p>
+            </div>
+          </div>
+          <RouterLink
+            :to="{ name: 'profile-edit' }"
+            :class="
+              cn(
+                buttonVariants({ variant: 'secondary' }),
+                'min-h-12 shrink-0 rounded-full px-3 text-xs font-semibold text-primary hover:bg-primary-container lg:px-4',
+              )
+            "
+          >
+            {{ t('profile.edit') }}
+          </RouterLink>
+        </Card>
+
+        <!-- 2. Carte Session en cours (mobile #2, desktop droite #1) -->
+        <Card
+          role="region"
+          :aria-label="t('profile.sessionCard.title')"
+          class="flex flex-col gap-2 p-4 lg:col-start-2 lg:row-start-1 lg:gap-3 lg:p-5"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-semibold text-foreground">
+              {{ t('profile.sessionCard.title') }}
+            </h2>
+            <Badge variant="success" class="shrink-0 tabular-nums">
+              <Clock class="size-3.5" aria-hidden="true" />
+              {{ t('profile.sessionCard.activePass') }}
+            </Badge>
+          </div>
+          <p class="text-sm text-muted-foreground">
+            {{ sessionLocationText }}
+          </p>
+          <RouterLink
+            :to="{ name: 'session-preparation' }"
+            class="mt-1 inline-flex min-h-12 items-center justify-between border-t border-border pt-2 text-xs font-semibold text-primary hover:opacity-80 focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <span>{{ t('profile.sessionCard.accessHistory') }}</span>
+            <ChevronRight class="size-[18px]" aria-hidden="true" />
+          </RouterLink>
+        </Card>
+
+        <!-- 3. Liste préférences compacte (mobile #3, desktop gauche #2) -->
+        <Card
+          role="region"
+          :aria-label="t('profile.preferences.title')"
+          class="divide-y divide-border overflow-hidden lg:col-start-1 lg:row-start-2"
+        >
+          <RouterLink
+            :to="{ name: 'profile-edit' }"
+            class="flex min-h-[52px] items-center justify-between gap-3 px-4 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary lg:px-5"
+          >
+            <span class="flex min-w-0 items-center gap-3">
+              <Bell class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span class="text-base text-foreground">{{
+                t('profile.preferences.notifications')
+              }}</span>
+            </span>
+            <span class="flex shrink-0 items-center gap-1">
+              <span class="text-sm text-muted-foreground">{{
+                t('profile.preferences.notificationsEnabled')
+              }}</span>
+              <ChevronRight class="size-[18px] text-muted-foreground" aria-hidden="true" />
+            </span>
+          </RouterLink>
+
+          <Button
+            type="button"
+            variant="ghost"
+            class="flex h-auto min-h-[52px] w-full items-center justify-between gap-3 rounded-none px-4 py-0 font-normal hover:bg-secondary lg:px-5"
+            @click="toggleLocale"
+          >
+            <span class="flex min-w-0 items-center gap-3">
+              <Globe class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span class="text-base text-foreground">{{
+                t('profile.preferences.language')
+              }}</span>
+            </span>
+            <span class="flex shrink-0 items-center gap-1">
+              <span class="text-sm text-muted-foreground">{{
+                t('profile.preferences.languageFrench')
+              }}</span>
+              <ChevronRight class="size-[18px] text-muted-foreground" aria-hidden="true" />
+            </span>
+          </Button>
+
+          <RouterLink
+            :to="{ name: 'profile-edit' }"
+            class="flex min-h-[52px] items-center justify-between gap-3 px-4 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary lg:px-5"
+          >
+            <span class="flex min-w-0 items-center gap-3">
+              <Settings class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span class="text-base text-foreground">{{
+                t('profile.preferences.settings')
+              }}</span>
+            </span>
+            <ChevronRight class="size-[18px] shrink-0 text-muted-foreground" aria-hidden="true" />
+          </RouterLink>
+        </Card>
+
+        <!-- 4. Carte Officine (mobile #4, desktop droite #2) -->
+        <Card
+          v-if="!isAdmin"
+          role="region"
+          :aria-label="t('profile.pharmacy.title')"
+          class="overflow-hidden lg:col-start-2 lg:row-start-2"
+        >
+          <RouterLink
+            :to="{ name: 'session-preparation' }"
+            class="flex min-h-14 items-center justify-between gap-3 px-4 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary lg:px-5"
+          >
+            <span class="flex min-w-0 items-center gap-3">
+              <span
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-primary"
+                aria-hidden="true"
+              >
+                <Cross class="size-5" />
+              </span>
+              <span class="truncate text-sm font-semibold text-primary">
+                {{ t('profile.pharmacy.register') }}
+              </span>
+            </span>
+            <ChevronRight class="size-[18px] shrink-0 text-primary" aria-hidden="true" />
+          </RouterLink>
+        </Card>
+
+        <!-- 5. Action basse : Déconnexion (mobile #5, desktop gauche #3) -->
+        <div class="flex flex-col gap-2 pt-1 lg:col-start-1 lg:row-start-3 lg:pt-0">
+          <p v-if="logoutError" class="text-center text-sm text-error lg:text-left" role="alert">
+            {{ logoutError }}
+          </p>
+          <AlertDialog>
+            <AlertDialogTrigger as-child>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                :disabled="logoutMutation.isPending.value"
+                class="w-full rounded-full border-border bg-card text-error hover:bg-error-container hover:text-on-error-container focus-visible:outline-error disabled:cursor-wait disabled:opacity-70 lg:w-auto lg:self-start lg:border-error lg:px-6"
+              >
+                <LogOut class="size-5" aria-hidden="true" />
+                {{ logoutMutation.isPending.value ? t('profile.loggingOut') : t('profile.logout') }}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{{ t('profile.logoutConfirmTitle') }}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {{ t('profile.logoutConfirmDescription') }}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel class="rounded-full">
+                  {{ t('profile.logoutCancel') }}
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  variant="destructive"
+                  class="rounded-full"
+                  @click="signOut"
+                >
+                  {{ t('profile.logoutConfirmAction') }}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </div>
+    </div>
+  </AppShell>
+</template>

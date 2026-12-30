@@ -6,9 +6,7 @@ import i18n from '@/i18n'
 import type { AuthControllerGetSessionResponse } from '@/shared/api/generated/types.gen'
 import SessionPreparationPage from './SessionPreparationPage.vue'
 
-const getSessionMock = vi.hoisted(
-  () => vi.fn<() => Promise<AuthControllerGetSessionResponse>>(),
-)
+const getSessionMock = vi.hoisted(() => vi.fn<() => Promise<AuthControllerGetSessionResponse>>())
 
 vi.mock('../services/auth-api', () => ({
   SessionError: class SessionError extends Error {
@@ -23,8 +21,13 @@ async function mountSessionPreparationPage() {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/session/preparation', name: 'session-preparation', component: SessionPreparationPage },
+      {
+        path: '/session/preparation',
+        name: 'session-preparation',
+        component: SessionPreparationPage,
+      },
       { path: '/connexion', name: 'login', component: { template: '<div>Connexion</div>' } },
+      { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
     ],
   })
   await router.push('/session/preparation')
@@ -51,6 +54,31 @@ async function mountSessionPreparationPage() {
 }
 
 describe('SessionPreparationPage', () => {
+  it('renders the Stitch loading progress and preparation steps while fetching session', async () => {
+    let resolveSession: (value: AuthControllerGetSessionResponse) => void = () => undefined
+    getSessionMock.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveSession = resolve
+        }),
+    )
+    const { wrapper } = await mountSessionPreparationPage()
+
+    expect(wrapper.find('[role="progressbar"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Préparation de votre session')
+    expect(wrapper.text()).toContain('Compte vérifié')
+    expect(wrapper.text()).toContain('Chargement des réservations')
+    expect(wrapper.text()).toContain('Synchronisation des préférences')
+
+    resolveSession({
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'Patient Merime',
+      phone: '+237689001234',
+      platformRole: 'USER',
+    })
+    await flushPromises()
+  })
+
   it('loads user info and identifies a regular user workspace', async () => {
     getSessionMock.mockResolvedValue({
       id: '00000000-0000-4000-8000-000000000001',
@@ -79,6 +107,25 @@ describe('SessionPreparationPage', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('Espace administration')
+  })
+
+  it('shows the Stitch error card and retries on click when unavailable', async () => {
+    const SessionError = (await import('../services/auth-api')).SessionError
+    getSessionMock.mockRejectedValueOnce(new SessionError('unavailable')).mockResolvedValueOnce({
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'Patient Merime',
+      phone: '+237689001234',
+      platformRole: 'USER',
+    })
+    const { wrapper } = await mountSessionPreparationPage()
+
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Connexion impossible')
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Espace utilisateur')
   })
 
   it('returns to login when the session is unauthenticated', async () => {

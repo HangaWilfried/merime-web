@@ -1,9 +1,21 @@
 import { createI18n } from 'vue-i18n'
-import { fr } from '@/features/auth/locales'
+import { en as authEn, fr as authFr } from '@/features/auth/locales'
+import { en as profileEn, fr as profileFr } from '@/features/profile/locales'
+import { readInitialLocale } from '@/shared/composables/useLocale'
+import { en as sharedEn } from '@/shared/locales/en'
+import { fr as sharedFr } from '@/shared/locales/fr'
+
+const initialLocale = readInitialLocale()
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = initialLocale
+}
 
 export default createI18n({
   legacy: false,
-  locale: 'fr',
+  locale: initialLocale,
   fallbackLocale: 'fr',
-  messages: { fr },
+  messages: {
+    fr: { ...sharedFr, ...authFr, ...profileFr },
+    en: { ...sharedEn, ...authEn, ...profileEn },
+  },
 })

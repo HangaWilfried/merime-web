@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses } from './types.gen';
+import type { AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses, UsersControllerGetMyProfileData, UsersControllerGetMyProfileErrors, UsersControllerGetMyProfileResponses, UsersControllerUpdateMyProfileData, UsersControllerUpdateMyProfileErrors, UsersControllerUpdateMyProfileResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -49,3 +49,33 @@ export const authControllerGetSession = <ThrowOnError extends boolean = false>(o
  * Fermer la session courante
  */
 export const authControllerLogout = <ThrowOnError extends boolean = false>(options?: Options<AuthControllerLogoutData, ThrowOnError>): RequestResult<AuthControllerLogoutResponses, unknown, ThrowOnError> => (options?.client ?? client).post<AuthControllerLogoutResponses, unknown, ThrowOnError>({ url: '/api/v1/auth/logout', ...options });
+
+/**
+ * Récupérer le profil du compte courant
+ */
+export const usersControllerGetMyProfile = <ThrowOnError extends boolean = false>(options?: Options<UsersControllerGetMyProfileData, ThrowOnError>): RequestResult<UsersControllerGetMyProfileResponses, UsersControllerGetMyProfileErrors, ThrowOnError> => (options?.client ?? client).get<UsersControllerGetMyProfileResponses, UsersControllerGetMyProfileErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/users/me',
+    ...options
+});
+
+/**
+ * Modifier le profil du compte courant
+ */
+export const usersControllerUpdateMyProfile = <ThrowOnError extends boolean = false>(options: Options<UsersControllerUpdateMyProfileData, ThrowOnError>): RequestResult<UsersControllerUpdateMyProfileResponses, UsersControllerUpdateMyProfileErrors, ThrowOnError> => (options.client ?? client).patch<UsersControllerUpdateMyProfileResponses, UsersControllerUpdateMyProfileErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/users/me',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

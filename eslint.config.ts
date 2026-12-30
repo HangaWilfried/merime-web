@@ -32,6 +32,29 @@ export default defineConfigWithVueTs(
     files: ['src/**/__tests__/*'],
   },
 
+  {
+    name: 'app/shadcn-ui',
+    files: ['src/shared/ui/**/*.vue'],
+    rules: {
+      'vue/multi-word-component-names': 'off',
+    },
+  },
+
+  {
+    name: 'app/prefer-shadcn-ui',
+    files: ['src/features/**/*.vue'],
+    rules: {
+      'vue/no-restricted-html-elements': [
+        'warn',
+        {
+          element: ['button', 'input', 'select', 'textarea'],
+          message:
+            'Privilégier les composants shadcn-vue (@/shared/ui). Contourner uniquement si nécessaire avec un commentaire justificatif.',
+        },
+      ],
+    },
+  },
+
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
   skipFormatting,

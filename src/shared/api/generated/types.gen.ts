@@ -24,6 +24,27 @@ export type AuthLoginResponseDto = {
     redirectUrl: string;
 };
 
+export type UserProfileDto = {
+    id: string;
+    name: string;
+    phone: string;
+    platformRole: 'USER' | 'ADMIN';
+    email: string | null;
+    city: string | null;
+    neighborhood: string | null;
+};
+
+export type UpdateMyProfileDto = {
+    name?: string;
+    /**
+     * Numéro au format international E.164
+     */
+    phone?: string;
+    email?: string | null;
+    city?: string | null;
+    neighborhood?: string | null;
+};
+
 export type AppControllerGetHelloData = {
     body?: never;
     path?: never;
@@ -87,3 +108,51 @@ export type AuthControllerLogoutResponses = {
 };
 
 export type AuthControllerLogoutResponse = AuthControllerLogoutResponses[keyof AuthControllerLogoutResponses];
+
+export type UsersControllerGetMyProfileData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/me';
+};
+
+export type UsersControllerGetMyProfileErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+};
+
+export type UsersControllerGetMyProfileResponses = {
+    200: UserProfileDto;
+};
+
+export type UsersControllerGetMyProfileResponse = UsersControllerGetMyProfileResponses[keyof UsersControllerGetMyProfileResponses];
+
+export type UsersControllerUpdateMyProfileData = {
+    body: UpdateMyProfileDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/me';
+};
+
+export type UsersControllerUpdateMyProfileErrors = {
+    /**
+     * Les données du profil sont invalides
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Le numéro de téléphone est déjà utilisé
+     */
+    409: unknown;
+};
+
+export type UsersControllerUpdateMyProfileResponses = {
+    200: UserProfileDto;
+};
+
+export type UsersControllerUpdateMyProfileResponse = UsersControllerUpdateMyProfileResponses[keyof UsersControllerUpdateMyProfileResponses];
