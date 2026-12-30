@@ -16,6 +16,12 @@ export type AuthUserDto = {
     id: string;
     name: string;
     phone: string;
+    platformRole: 'USER' | 'ADMIN';
+};
+
+export type AuthLoginResponseDto = {
+    user: AuthUserDto;
+    redirectUrl: string;
 };
 
 export type AppControllerGetHelloData = {
@@ -44,7 +50,7 @@ export type AuthControllerLoginErrors = {
 };
 
 export type AuthControllerLoginResponses = {
-    200: AuthUserDto;
+    200: AuthLoginResponseDto;
 };
 
 export type AuthControllerLoginResponse = AuthControllerLoginResponses[keyof AuthControllerLoginResponses];

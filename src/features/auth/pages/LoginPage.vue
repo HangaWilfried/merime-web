@@ -2,12 +2,15 @@
 import { useMutation } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
-import { LoginError, login } from '../services/auth-api'
+import { useRouter } from 'vue-router'
+import {
+  LoginError,
+  login,
+  redirectToSessionPreparation,
+} from '../services/auth-api'
 import { loginSchema } from '../validation/login-schema'
 
 const { t } = useI18n()
-const route = useRoute()
 const router = useRouter()
 
 const nationalNumber = ref('')
@@ -15,20 +18,10 @@ const password = ref('')
 const showPassword = ref(false)
 const phoneError = ref('')
 const passwordError = ref('')
-const feedback = ref('')
 
 const loginMutation = useMutation({
   mutationFn: login,
-  onSuccess: async () => {
-    const redirect = route.query.redirect
-    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
-      await router.replace(redirect)
-      return
-    }
-
-    feedback.value = t('auth.login.success')
-    password.value = ''
-  },
+  onSuccess: redirectToSessionPreparation,
 })
 const isSubmitting = computed(() => loginMutation.isPending.value)
 
@@ -45,7 +38,6 @@ const errorMessage = computed(() => {
 async function submitLogin(): Promise<void> {
   phoneError.value = ''
   passwordError.value = ''
-  feedback.value = ''
   loginMutation.reset()
 
   const result = loginSchema.safeParse({
@@ -191,10 +183,6 @@ async function submitLogin(): Promise<void> {
         <p v-if="errorMessage" class="text-sm text-error" role="alert">
           {{ errorMessage }}
         </p>
-        <p v-if="feedback" class="text-sm font-medium text-primary" role="status">
-          {{ feedback }}
-        </p>
-
         <button
           type="submit"
           :disabled="isSubmitting"

@@ -3,10 +3,16 @@ import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { describe, expect, it, vi } from 'vitest'
 import i18n from '@/i18n'
-import type { AuthUserDto, LoginDto } from '@/shared/api/generated/types.gen'
+import type {
+  AuthControllerLoginResponse,
+  LoginDto,
+} from '@/shared/api/generated/types.gen'
 import LoginPage from './LoginPage.vue'
 
-const loginMock = vi.hoisted(() => vi.fn<(credentials: LoginDto) => Promise<AuthUserDto>>())
+const authMocks = vi.hoisted(() => ({
+  login: vi.fn<(credentials: LoginDto) => Promise<AuthControllerLoginResponse>>(),
+  redirect: vi.fn<(response: AuthControllerLoginResponse) => void>(),
+}))
 
 vi.mock('../services/auth-api', () => ({
   LoginError: class LoginError extends Error {
@@ -14,7 +20,8 @@ vi.mock('../services/auth-api', () => ({
       super(reason)
     }
   },
-  login: loginMock,
+  login: authMocks.login,
+  redirectToSessionPreparation: authMocks.redirect,
 }))
 
 async function mountLoginPage() {
@@ -39,33 +46,40 @@ async function mountLoginPage() {
 }
 
 describe('LoginPage', () => {
-  it('submits the normalized Cameroonian number and password', async () => {
-    loginMock.mockResolvedValue({
-      id: '00000000-0000-4000-8000-000000000001',
-      name: 'Patient Merime',
-      phone: '+237689001234',
-    })
+  it('submits credentials and redirects to session preparation after success', async () => {
+    const loginResponse: AuthControllerLoginResponse = {
+      user: {
+        id: '00000000-0000-4000-8000-000000000001',
+        name: 'Patient Merime',
+        phone: '+237689001234',
+        platformRole: 'USER',
+      },
+      redirectUrl: 'http://localhost:5173/session/preparation',
+    }
+    authMocks.login.mockResolvedValue(loginResponse)
+    authMocks.redirect.mockClear()
     const wrapper = await mountLoginPage()
     await wrapper.get('#national-number').setValue('689 00 12 34')
     await wrapper.get('#password').setValue('secret-pass')
     await wrapper.find('form').trigger('submit')
 
     await vi.waitFor(() => {
-      expect(loginMock.mock.calls[0]?.[0]).toEqual({
+      expect(authMocks.login.mock.calls[0]?.[0]).toEqual({
         phone: '+237689001234',
         password: 'secret-pass',
       })
+      expect(authMocks.redirect.mock.calls[0]?.[0]).toEqual(loginResponse)
     })
   })
 
   it('shows local field errors without sending a login request', async () => {
-    loginMock.mockClear()
+    authMocks.login.mockClear()
     const wrapper = await mountLoginPage()
     await wrapper.find('form').trigger('submit')
 
     expect(wrapper.text()).toContain('Saisissez un numéro camerounais à 9 chiffres.')
     expect(wrapper.text()).toContain('Saisissez votre mot de passe.')
-    expect(loginMock).not.toHaveBeenCalled()
+    expect(authMocks.login).not.toHaveBeenCalled()
   })
 
   it('toggles password visibility accessibly', async () => {

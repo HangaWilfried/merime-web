@@ -35,7 +35,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthUserDto"
+                  "$ref": "#/components/schemas/AuthLoginResponseDto"
                 }
               }
             }
@@ -146,12 +146,37 @@
           "phone": {
             "type": "string",
             "example": "+237689001234"
+          },
+          "platformRole": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN"
+            ]
           }
         },
         "required": [
           "id",
           "name",
-          "phone"
+          "phone",
+          "platformRole"
+        ]
+      },
+      "AuthLoginResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/AuthUserDto"
+          },
+          "redirectUrl": {
+            "type": "string",
+            "format": "uri",
+            "example": "http://localhost:5173/session/preparation"
+          }
+        },
+        "required": [
+          "user",
+          "redirectUrl"
         ]
       }
     }

@@ -17,7 +17,14 @@ export const fr = {
       requiredPassword: 'Saisissez votre mot de passe.',
       invalidCredentials: 'Numéro de téléphone ou mot de passe incorrect.',
       unavailable: 'Connexion impossible pour le moment. Vérifiez votre réseau et réessayez.',
-      success: 'Vous êtes connecté.',
+    },
+    session: {
+      loading: 'Préparation de votre session…',
+      adminWorkspace: 'Espace administration',
+      userWorkspace: 'Espace utilisateur',
+      welcome: 'Bienvenue, {name}.',
+      unavailable: 'Impossible de récupérer votre session. Vérifiez votre réseau et réessayez.',
+      retry: 'Réessayer',
     },
   },
 }
