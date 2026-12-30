@@ -8,7 +8,7 @@ Ces instructions s'appliquent au dépôt frontend Merime.
 
 Avant toute modification, lire:
 
-- `../ai-context/README.md`
+- `ai-context/README.md`
 - `ai-context/project/architecture.md`
 - `ai-context/project/overview.md`
 - `ai-context/rules/frontend/feature-architecture.md`
@@ -30,6 +30,7 @@ Avant toute modification, lire:
 - Vue I18n
 - Zod
 - TanStack Query Vue
+- Hey API pour générer les clients depuis le contrat OpenAPI du backend
 - Vitest
 - Vue Test Utils
 - Playwright

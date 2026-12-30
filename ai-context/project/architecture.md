@@ -81,3 +81,10 @@ Une feature ne doit pas importer directement les fichiers internes d'une autre f
 - Pas de requêtes API dans un composant de présentation.
 - Pas de store global pour l'état local d'un formulaire.
 - Pas de duplication des données serveur dans Pinia.
+
+## Contrat API
+
+- Le contrat OpenAPI publié par le backend est la source de vérité des échanges.
+- Synchroniser le document depuis `/api/v1/openapi.json`, puis générer le client typé avec Hey API.
+- Utiliser les opérations et types générés; ne pas maintenir de copie manuelle des DTO backend.
+- Configurer le client fetch avec `credentials: include` pour les sessions par cookie.

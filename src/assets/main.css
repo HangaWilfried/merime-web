@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #006b5e;
+  --color-on-primary: #ffffff;
+  --color-surface: #f8faf9;
+  --color-on-surface: #111c19;
+  --color-surface-container: #ffffff;
+  --color-surface-variant: #eff3f1;
+  --color-on-surface-variant: #4a5c57;
+  --color-outline: #cfd9d6;
+  --color-error: #b3261e;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply m-0 bg-surface font-sans text-on-surface antialiased;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+}

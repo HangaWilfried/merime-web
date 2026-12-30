@@ -32,6 +32,10 @@ export const searchRoutes = [
 - Lire les rôles uniquement depuis le contexte utilisateur vérifié par le backend.
 - Ne pas utiliser les claims JWT bruts pour décider des autorisations.
 - Ne pas afficher une interface sensible avant confirmation des permissions.
+- La recherche et le déblocage des résultats par paiement de 100 FCFA restent accessibles sans compte.
+- Exiger une session patient avant de confirmer une réservation et pour consulter « Mes réservations ».
+- Après connexion ou inscription, reprendre l'action demandée lorsque la route l'indique.
+- Ne pas ajouter de réservation invitée, d'OTP de réservation ou de lien magique de suivi au MVP.
 
 ## SEO
 

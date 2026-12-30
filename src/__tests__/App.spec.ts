@@ -4,8 +4,12 @@ import { mount } from '@vue/test-utils'
 import App from '../App.vue'
 
 describe('App', () => {
-  it('mounts renders properly', () => {
-    const wrapper = mount(App)
-    expect(wrapper.text()).toContain('You did it!')
+  it('mounts the route outlet', () => {
+    const wrapper = mount(App, {
+      global: {
+        stubs: { RouterView: { template: '<div data-testid="route-outlet" />' } },
+      },
+    })
+    expect(wrapper.find('[data-testid="route-outlet"]').exists()).toBe(true)
   })
 })
