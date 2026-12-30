@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdminControllerGetDashboardData, AdminControllerGetDashboardErrors, AdminControllerGetDashboardResponses, AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses, PharmaciesControllerCreatePharmacyData, PharmaciesControllerCreatePharmacyErrors, PharmaciesControllerCreatePharmacyResponses, PharmaciesControllerDeleteOnboardingDocumentData, PharmaciesControllerDeleteOnboardingDocumentErrors, PharmaciesControllerDeleteOnboardingDocumentResponses, PharmaciesControllerPresignDocumentUploadData, PharmaciesControllerPresignDocumentUploadErrors, PharmaciesControllerPresignDocumentUploadResponses, UsersControllerDeleteAvatarData, UsersControllerDeleteAvatarErrors, UsersControllerDeleteAvatarResponses, UsersControllerGetMyProfileData, UsersControllerGetMyProfileErrors, UsersControllerGetMyProfileResponses, UsersControllerPresignAvatarUploadData, UsersControllerPresignAvatarUploadErrors, UsersControllerPresignAvatarUploadResponses, UsersControllerUpdateMyProfileData, UsersControllerUpdateMyProfileErrors, UsersControllerUpdateMyProfileResponses } from './types.gen';
+import type { AdminControllerGetDashboardData, AdminControllerGetDashboardErrors, AdminControllerGetDashboardResponses, AdminControllerListPendingPharmaciesData, AdminControllerListPendingPharmaciesErrors, AdminControllerListPendingPharmaciesResponses, AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses, PharmaciesControllerCreatePharmacyData, PharmaciesControllerCreatePharmacyErrors, PharmaciesControllerCreatePharmacyResponses, PharmaciesControllerDeleteOnboardingDocumentData, PharmaciesControllerDeleteOnboardingDocumentErrors, PharmaciesControllerDeleteOnboardingDocumentResponses, PharmaciesControllerPresignDocumentUploadData, PharmaciesControllerPresignDocumentUploadErrors, PharmaciesControllerPresignDocumentUploadResponses, UsersControllerDeleteAvatarData, UsersControllerDeleteAvatarErrors, UsersControllerDeleteAvatarResponses, UsersControllerGetMyProfileData, UsersControllerGetMyProfileErrors, UsersControllerGetMyProfileResponses, UsersControllerPresignAvatarUploadData, UsersControllerPresignAvatarUploadErrors, UsersControllerPresignAvatarUploadResponses, UsersControllerUpdateMyProfileData, UsersControllerUpdateMyProfileErrors, UsersControllerUpdateMyProfileResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -167,5 +167,18 @@ export const adminControllerGetDashboard = <ThrowOnError extends boolean = false
             type: 'apiKey'
         }],
     url: '/api/v1/admin/dashboard',
+    ...options
+});
+
+/**
+ * Lister les dossiers de pharmacies en attente de validation
+ */
+export const adminControllerListPendingPharmacies = <ThrowOnError extends boolean = false>(options?: Options<AdminControllerListPendingPharmaciesData, ThrowOnError>): RequestResult<AdminControllerListPendingPharmaciesResponses, AdminControllerListPendingPharmaciesErrors, ThrowOnError> => (options?.client ?? client).get<AdminControllerListPendingPharmaciesResponses, AdminControllerListPendingPharmaciesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/pharmacies/pending',
     ...options
 });

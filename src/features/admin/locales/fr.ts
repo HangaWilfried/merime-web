@@ -31,5 +31,21 @@ export const fr = {
       profile: 'Profil',
       days: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
     },
+    pending: {
+      title: 'Dossiers en attente',
+      back: 'Retour au tableau de bord',
+      queueCount: '{count} à traiter',
+      loading: 'Chargement des dossiers en attente…',
+      loadFailed: 'Impossible de charger les dossiers en attente.',
+      retry: 'Réessayer',
+      emptyTitle: 'Aucun dossier en attente',
+      statuses: {
+        PENDING_VERIFICATION: 'En attente',
+        ACTION_REQUIRED: 'Action requise',
+        ACTIVE: 'Active',
+        REJECTED: 'Refusée',
+        SUSPENDED: 'Suspendue',
+      },
+    },
   },
 }

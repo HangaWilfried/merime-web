@@ -411,6 +411,39 @@
           "Admin"
         ]
       }
+    },
+    "/api/v1/admin/pharmacies/pending": {
+      "get": {
+        "operationId": "AdminController_listPendingPharmacies",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPendingPharmaciesResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Lister les dossiers de pharmacies en attente de validation",
+        "tags": [
+          "Admin"
+        ]
+      }
     }
   },
   "info": {
@@ -1069,6 +1102,73 @@
           "reservationsByDay",
           "recentPendingPharmacies",
           "unreadNotificationsCount"
+        ]
+      },
+      "AdminPendingPharmacyListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Pharmacie Saint-Luc"
+          },
+          "city": {
+            "type": "string",
+            "example": "Douala"
+          },
+          "neighborhood": {
+            "type": "string",
+            "example": "Akwa"
+          },
+          "counterPhone": {
+            "type": "string",
+            "example": "+237699421805"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_VERIFICATION",
+              "ACTION_REQUIRED",
+              "ACTIVE",
+              "REJECTED",
+              "SUSPENDED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "neighborhood",
+          "counterPhone",
+          "status",
+          "createdAt"
+        ]
+      },
+      "AdminPendingPharmaciesResponseDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 3
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPendingPharmacyListItemDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
         ]
       }
     }

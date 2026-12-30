@@ -65,6 +65,11 @@ async function mountAdminDashboardPage() {
     history: createMemoryHistory(),
     routes: [
       { path: '/admin', name: 'admin-dashboard', component: AdminDashboardPage },
+      {
+        path: '/admin/dossiers',
+        name: 'admin-pending-pharmacies',
+        component: { template: '<div>Dossiers</div>' },
+      },
       { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
       {
         path: '/session/preparation',

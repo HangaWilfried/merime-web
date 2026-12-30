@@ -31,5 +31,21 @@ export const en = {
       profile: 'Profile',
       days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
     },
+    pending: {
+      title: 'Pending applications',
+      back: 'Back to dashboard',
+      queueCount: '{count} to review',
+      loading: 'Loading pending applications…',
+      loadFailed: 'Unable to load pending applications.',
+      retry: 'Retry',
+      emptyTitle: 'No pending applications',
+      statuses: {
+        PENDING_VERIFICATION: 'Pending',
+        ACTION_REQUIRED: 'Action required',
+        ACTIVE: 'Active',
+        REJECTED: 'Rejected',
+        SUSPENDED: 'Suspended',
+      },
+    },
   },
 }

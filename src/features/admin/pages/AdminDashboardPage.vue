@@ -5,8 +5,6 @@ import {
   ChevronRight,
   ClipboardCheck,
   Cross,
-  LayoutDashboard,
-  Pill,
   Search,
   User,
 } from '@lucide/vue'
@@ -14,14 +12,16 @@ import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getSession, SessionError, setPostAuthRedirect } from '@/features/auth'
-import { AppShell, type AppNavItem } from '@/shared/layout'
+import { AppShell } from '@/shared/layout'
 import { cn } from '@/shared/lib/utils'
 import { Badge, Button, Card } from '@/shared/ui'
+import { useAdminNavItems } from '../lib/admin-nav'
 import { AdminError, adminDashboardQueryKey, getAdminDashboard } from '../services/admin-api'
 
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const navItems = useAdminNavItems()
 
 const sessionQuery = useQuery({
   queryKey: ['auth', 'session'],
@@ -46,36 +46,6 @@ const headerUser = computed(() =>
       }
     : null,
 )
-
-const navItems = computed<AppNavItem[]>(() => [
-  {
-    id: 'admin-home',
-    label: t('admin.nav.home'),
-    to: { name: 'admin-dashboard' },
-    icon: LayoutDashboard,
-    activeNames: ['admin-dashboard'],
-  },
-  {
-    id: 'admin-applications',
-    label: t('admin.nav.applications'),
-    to: { name: 'admin-dashboard' },
-    icon: ClipboardCheck,
-    activeStyle: 'stroke',
-  },
-  {
-    id: 'admin-pharmacies',
-    label: t('admin.nav.pharmacies'),
-    to: { name: 'admin-dashboard' },
-    icon: Cross,
-  },
-  {
-    id: 'admin-catalog',
-    label: t('admin.nav.catalog'),
-    to: { name: 'admin-dashboard' },
-    icon: Pill,
-    activeStyle: 'stroke',
-  },
-])
 
 const dateRangeLabel = computed(() => {
   const series = dashboard.value?.reservationsByDay ?? []
@@ -300,7 +270,7 @@ async function retryDashboard(): Promise<void> {
               {{ t('admin.dashboard.recentTitle') }}
             </h2>
             <RouterLink
-              :to="{ name: 'admin-dashboard' }"
+              :to="{ name: 'admin-pending-pharmacies' }"
               class="text-xs font-semibold text-primary hover:underline"
             >
               {{ t('admin.dashboard.viewAll') }}

@@ -232,6 +232,21 @@ export type AdminDashboardDto = {
     unreadNotificationsCount: number;
 };
 
+export type AdminPendingPharmacyListItemDto = {
+    id: string;
+    name: string;
+    city: string;
+    neighborhood: string;
+    counterPhone: string;
+    status: 'PENDING_VERIFICATION' | 'ACTION_REQUIRED' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED';
+    createdAt: string;
+};
+
+export type AdminPendingPharmaciesResponseDto = {
+    total: number;
+    items: Array<AdminPendingPharmacyListItemDto>;
+};
+
 export type AppControllerGetHelloData = {
     body?: never;
     path?: never;
@@ -524,3 +539,27 @@ export type AdminControllerGetDashboardResponses = {
 };
 
 export type AdminControllerGetDashboardResponse = AdminControllerGetDashboardResponses[keyof AdminControllerGetDashboardResponses];
+
+export type AdminControllerListPendingPharmaciesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/pharmacies/pending';
+};
+
+export type AdminControllerListPendingPharmaciesErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+};
+
+export type AdminControllerListPendingPharmaciesResponses = {
+    200: AdminPendingPharmaciesResponseDto;
+};
+
+export type AdminControllerListPendingPharmaciesResponse = AdminControllerListPendingPharmaciesResponses[keyof AdminControllerListPendingPharmaciesResponses];
