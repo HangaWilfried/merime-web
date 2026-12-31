@@ -630,6 +630,233 @@
         ]
       }
     },
+    "/api/v1/pharmacies/{pharmacyId}/team": {
+      "get": {
+        "operationId": "PharmaciesController_getPharmacyTeam",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyTeamResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identifiant d'officine invalide"
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé à cette officine ou officine non active"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Lister les membres de l'équipe de l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      },
+      "post": {
+        "operationId": "PharmaciesController_addPharmacyMember",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPharmacyMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyTeamResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Numéro ou rôle invalide"
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Réservé au propriétaire"
+          },
+          "404": {
+            "description": "Aucun compte Merime trouvé"
+          },
+          "409": {
+            "description": "Utilisateur déjà membre"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Ajouter un membre à l'équipe de l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/{pharmacyId}/team/{memberId}": {
+      "patch": {
+        "operationId": "PharmaciesController_updatePharmacyMemberRole",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePharmacyMemberRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyTeamResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identifiant ou rôle invalide"
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Action interdite"
+          },
+          "404": {
+            "description": "Membre introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Modifier le rôle d'un membre de l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      },
+      "delete": {
+        "operationId": "PharmaciesController_removePharmacyMember",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyTeamResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Action interdite"
+          },
+          "404": {
+            "description": "Membre introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Retirer un membre de l'équipe de l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminController_getDashboard",
@@ -2381,6 +2608,117 @@
         },
         "required": [
           "schedules"
+        ]
+      },
+      "PharmacyTeamMemberDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+237699112233"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "PHARMACIST",
+              "STAFF"
+            ]
+          },
+          "isCurrentUser": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "name",
+          "phone",
+          "role",
+          "isCurrentUser",
+          "createdAt"
+        ]
+      },
+      "PharmacyTeamResponseDto": {
+        "type": "object",
+        "properties": {
+          "pharmacyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pharmacyName": {
+            "type": "string"
+          },
+          "currentUserRole": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "PHARMACIST",
+              "STAFF"
+            ]
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PharmacyTeamMemberDto"
+            }
+          }
+        },
+        "required": [
+          "pharmacyId",
+          "pharmacyName",
+          "currentUserRole",
+          "members"
+        ]
+      },
+      "AddPharmacyMemberDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "+237699112233"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "PHARMACIST",
+              "STAFF"
+            ]
+          }
+        },
+        "required": [
+          "phone",
+          "role"
+        ]
+      },
+      "UpdatePharmacyMemberRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "PHARMACIST",
+              "STAFF"
+            ]
+          }
+        },
+        "required": [
+          "role"
         ]
       },
       "AdminDailyCountDto": {

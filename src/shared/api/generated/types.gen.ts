@@ -287,6 +287,32 @@ export type UpdatePharmacySchedulesDto = {
     schedules: Array<CreatePharmacyScheduleDto>;
 };
 
+export type PharmacyTeamMemberDto = {
+    id: string;
+    userId: string;
+    name: string;
+    phone: string;
+    role: 'OWNER' | 'PHARMACIST' | 'STAFF';
+    isCurrentUser: boolean;
+    createdAt: string;
+};
+
+export type PharmacyTeamResponseDto = {
+    pharmacyId: string;
+    pharmacyName: string;
+    currentUserRole: 'OWNER' | 'PHARMACIST' | 'STAFF';
+    members: Array<PharmacyTeamMemberDto>;
+};
+
+export type AddPharmacyMemberDto = {
+    phone: string;
+    role: 'PHARMACIST' | 'STAFF';
+};
+
+export type UpdatePharmacyMemberRoleDto = {
+    role: 'PHARMACIST' | 'STAFF';
+};
+
 export type AdminDailyCountDto = {
     date: string;
     count: number;
@@ -873,6 +899,140 @@ export type PharmaciesControllerUpdatePharmacySchedulesResponses = {
 };
 
 export type PharmaciesControllerUpdatePharmacySchedulesResponse = PharmaciesControllerUpdatePharmacySchedulesResponses[keyof PharmaciesControllerUpdatePharmacySchedulesResponses];
+
+export type PharmaciesControllerGetPharmacyTeamData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/team';
+};
+
+export type PharmaciesControllerGetPharmacyTeamErrors = {
+    /**
+     * Identifiant d'officine invalide
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé à cette officine ou officine non active
+     */
+    403: unknown;
+};
+
+export type PharmaciesControllerGetPharmacyTeamResponses = {
+    200: PharmacyTeamResponseDto;
+};
+
+export type PharmaciesControllerGetPharmacyTeamResponse = PharmaciesControllerGetPharmacyTeamResponses[keyof PharmaciesControllerGetPharmacyTeamResponses];
+
+export type PharmaciesControllerAddPharmacyMemberData = {
+    body: AddPharmacyMemberDto;
+    path: {
+        pharmacyId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/team';
+};
+
+export type PharmaciesControllerAddPharmacyMemberErrors = {
+    /**
+     * Numéro ou rôle invalide
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Réservé au propriétaire
+     */
+    403: unknown;
+    /**
+     * Aucun compte Merime trouvé
+     */
+    404: unknown;
+    /**
+     * Utilisateur déjà membre
+     */
+    409: unknown;
+};
+
+export type PharmaciesControllerAddPharmacyMemberResponses = {
+    200: PharmacyTeamResponseDto;
+};
+
+export type PharmaciesControllerAddPharmacyMemberResponse = PharmaciesControllerAddPharmacyMemberResponses[keyof PharmaciesControllerAddPharmacyMemberResponses];
+
+export type PharmaciesControllerRemovePharmacyMemberData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+        memberId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/team/{memberId}';
+};
+
+export type PharmaciesControllerRemovePharmacyMemberErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Action interdite
+     */
+    403: unknown;
+    /**
+     * Membre introuvable
+     */
+    404: unknown;
+};
+
+export type PharmaciesControllerRemovePharmacyMemberResponses = {
+    200: PharmacyTeamResponseDto;
+};
+
+export type PharmaciesControllerRemovePharmacyMemberResponse = PharmaciesControllerRemovePharmacyMemberResponses[keyof PharmaciesControllerRemovePharmacyMemberResponses];
+
+export type PharmaciesControllerUpdatePharmacyMemberRoleData = {
+    body: UpdatePharmacyMemberRoleDto;
+    path: {
+        pharmacyId: string;
+        memberId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/team/{memberId}';
+};
+
+export type PharmaciesControllerUpdatePharmacyMemberRoleErrors = {
+    /**
+     * Identifiant ou rôle invalide
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Action interdite
+     */
+    403: unknown;
+    /**
+     * Membre introuvable
+     */
+    404: unknown;
+};
+
+export type PharmaciesControllerUpdatePharmacyMemberRoleResponses = {
+    200: PharmacyTeamResponseDto;
+};
+
+export type PharmaciesControllerUpdatePharmacyMemberRoleResponse = PharmaciesControllerUpdatePharmacyMemberRoleResponses[keyof PharmaciesControllerUpdatePharmacyMemberRoleResponses];
 
 export type AdminControllerGetDashboardData = {
     body?: never;

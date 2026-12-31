@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ArrowLeft, ChevronRight, Plus, Trash2, X } from '@lucide/vue'
+import { ArrowLeft, Check, ChevronRight, Plus, Trash2, X } from '@lucide/vue'
 import { computed, reactive, ref, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -511,17 +511,29 @@ function saveAllSchedules() {
             <span>{{ t('pharmacy.schedules.sheetAddSlot') }}</span>
           </Button>
 
-          <label class="min-h-12 px-3 rounded-2xl bg-surface border border-outline flex items-center justify-between gap-3 cursor-pointer">
+          <Button
+            type="button"
+            variant="ghost"
+            role="checkbox"
+            :aria-checked="applyToWeekdays"
+            class="w-full h-auto min-h-12 px-3 rounded-2xl bg-surface border border-outline justify-between gap-3 font-semibold text-foreground hover:bg-secondary"
+            @click="applyToWeekdays = !applyToWeekdays"
+          >
             <span class="text-sm font-semibold text-foreground">
               {{ t('pharmacy.schedules.sheetApplyWeekdays') }}
             </span>
-            <!-- eslint-disable-next-line vue/no-restricted-html-elements -- case à cocher native pour appliquer aux jours ouvrés -->
-            <input
-              v-model="applyToWeekdays"
-              type="checkbox"
-              class="size-5 rounded border-outline text-primary focus:ring-primary"
+            <span
+              class="inline-flex size-5 items-center justify-center rounded border transition-colors shrink-0"
+              :class="
+                applyToWeekdays
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-outline bg-card'
+              "
+              aria-hidden="true"
             >
-          </label>
+              <Check v-if="applyToWeekdays" class="size-3.5" />
+            </span>
+          </Button>
 
           <p v-if="sheetError" class="text-xs text-error" role="alert">
             {{ sheetError }}

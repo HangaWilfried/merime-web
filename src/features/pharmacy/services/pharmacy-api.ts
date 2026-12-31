@@ -1,21 +1,28 @@
 import {
+  pharmaciesControllerAddPharmacyMember,
   pharmaciesControllerCreatePharmacy,
   pharmaciesControllerDeleteOnboardingDocument,
   pharmaciesControllerGetPharmacyDossier,
   pharmaciesControllerGetPharmacySchedules,
+  pharmaciesControllerGetPharmacyTeam,
   pharmaciesControllerGetPharmacyWorkspace,
   pharmaciesControllerPresignDocumentUpload,
+  pharmaciesControllerRemovePharmacyMember,
   pharmaciesControllerUpdatePharmacyDocument,
+  pharmaciesControllerUpdatePharmacyMemberRole,
   pharmaciesControllerUpdatePharmacySchedules,
 } from '@/shared/api/generated/sdk.gen'
 import type {
+  AddPharmacyMemberDto,
   CreatePharmacyDocumentDto,
   CreatePharmacyDto,
   PharmacyDossierViewDto,
   PharmacySchedulesResponseDto,
+  PharmacyTeamResponseDto,
   PharmacyWorkspaceDto,
   PresignedPharmacyDocumentDto,
   PresignPharmacyDocumentDto,
+  UpdatePharmacyMemberRoleDto,
   UpdatePharmacySchedulesDto,
 } from '@/shared/api/generated/types.gen'
 import { uploadFileToPresignedUrl } from '@/shared/lib/s3-upload'
@@ -24,6 +31,7 @@ export type PharmacyFailure =
   | 'unauthenticated'
   | 'forbidden'
   | 'not-found'
+  | 'conflict'
   | 'onpc-conflict'
   | 'document-invalid'
   | 'upload-failed'
@@ -34,6 +42,22 @@ export class PharmacyError extends Error {
     super(reason)
     this.name = 'PharmacyError'
   }
+}
+
+function mapPharmacyError(status: number | undefined): PharmacyError {
+  return new PharmacyError(
+    status === 401
+      ? 'unauthenticated'
+      : status === 403
+        ? 'forbidden'
+        : status === 404
+          ? 'not-found'
+          : status === 409
+            ? 'conflict'
+            : status === 400 || status === 422
+              ? 'document-invalid'
+              : 'unavailable',
+  )
 }
 
 export async function presignPharmacyDocument(
@@ -115,16 +139,7 @@ export async function getPharmacyWorkspace(
     path: { pharmacyId },
   })
   if (result.error !== undefined) {
-    const status = result.response?.status
-    throw new PharmacyError(
-      status === 401
-        ? 'unauthenticated'
-        : status === 403
-          ? 'forbidden'
-          : status === 400 || status === 404
-            ? 'not-found'
-            : 'unavailable',
-    )
+    throw mapPharmacyError(result.response?.status)
   }
   if (!result.data) {
     throw new PharmacyError('unavailable')
@@ -139,16 +154,7 @@ export async function getPharmacyDossier(
     path: { pharmacyId },
   })
   if (result.error !== undefined) {
-    const status = result.response?.status
-    throw new PharmacyError(
-      status === 401
-        ? 'unauthenticated'
-        : status === 403
-          ? 'forbidden'
-          : status === 400 || status === 404
-            ? 'not-found'
-            : 'unavailable',
-    )
+    throw mapPharmacyError(result.response?.status)
   }
   if (!result.data) {
     throw new PharmacyError('unavailable')
@@ -165,16 +171,7 @@ export async function updatePharmacyDocument(
     body: payload,
   })
   if (result.error !== undefined) {
-    const status = result.response?.status
-    throw new PharmacyError(
-      status === 401
-        ? 'unauthenticated'
-        : status === 403
-          ? 'forbidden'
-          : status === 400 || status === 422
-            ? 'document-invalid'
-            : 'unavailable',
-    )
+    throw mapPharmacyError(result.response?.status)
   }
   if (!result.data) {
     throw new PharmacyError('unavailable')
@@ -189,16 +186,7 @@ export async function getPharmacySchedules(
     path: { pharmacyId },
   })
   if (result.error !== undefined) {
-    const status = result.response?.status
-    throw new PharmacyError(
-      status === 401
-        ? 'unauthenticated'
-        : status === 403
-          ? 'forbidden'
-          : status === 400 || status === 404
-            ? 'not-found'
-            : 'unavailable',
-    )
+    throw mapPharmacyError(result.response?.status)
   }
   if (!result.data) {
     throw new PharmacyError('unavailable')
@@ -215,16 +203,71 @@ export async function updatePharmacySchedules(
     body: payload,
   })
   if (result.error !== undefined) {
-    const status = result.response?.status
-    throw new PharmacyError(
-      status === 401
-        ? 'unauthenticated'
-        : status === 403
-          ? 'forbidden'
-          : status === 400
-            ? 'document-invalid'
-            : 'unavailable',
-    )
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function getPharmacyTeam(pharmacyId: string): Promise<PharmacyTeamResponseDto> {
+  const result = await pharmaciesControllerGetPharmacyTeam({
+    path: { pharmacyId },
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function addPharmacyMember(
+  pharmacyId: string,
+  payload: AddPharmacyMemberDto,
+): Promise<PharmacyTeamResponseDto> {
+  const result = await pharmaciesControllerAddPharmacyMember({
+    path: { pharmacyId },
+    body: payload,
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function updatePharmacyMemberRole(
+  pharmacyId: string,
+  memberId: string,
+  payload: UpdatePharmacyMemberRoleDto,
+): Promise<PharmacyTeamResponseDto> {
+  const result = await pharmaciesControllerUpdatePharmacyMemberRole({
+    path: { pharmacyId, memberId },
+    body: payload,
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function removePharmacyMember(
+  pharmacyId: string,
+  memberId: string,
+): Promise<PharmacyTeamResponseDto> {
+  const result = await pharmaciesControllerRemovePharmacyMember({
+    path: { pharmacyId, memberId },
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
   }
   if (!result.data) {
     throw new PharmacyError('unavailable')

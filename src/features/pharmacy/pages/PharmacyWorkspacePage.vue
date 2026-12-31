@@ -305,11 +305,9 @@ function notifyComingSoon() {
             </span>
           </RouterLink>
 
-          <Button
-            type="button"
-            variant="ghost"
-            class="w-full h-auto min-h-14 rounded-none px-4 py-3 justify-between gap-3 text-left font-normal hover:bg-secondary"
-            @click="notifyComingSoon"
+          <RouterLink
+            :to="{ name: 'pharmacy-team', params: { pharmacyId } }"
+            class="w-full min-h-14 px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
           >
             <span class="flex items-center gap-3 min-w-0">
               <Users class="size-5 text-primary shrink-0" aria-hidden="true" />
@@ -323,7 +321,7 @@ function notifyComingSoon() {
               </span>
               <ChevronRight class="size-[18px] text-muted-foreground" aria-hidden="true" />
             </span>
-          </Button>
+          </RouterLink>
 
           <RouterLink
             :to="{ name: 'pharmacy-dossier', params: { pharmacyId } }"

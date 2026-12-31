@@ -40,6 +40,11 @@ async function mountWorkspacePage() {
         name: 'pharmacy-schedules',
         component: { template: '<div />' },
       },
+      {
+        path: '/pharmacie/:pharmacyId/equipe',
+        name: 'pharmacy-team',
+        component: { template: '<div />' },
+      },
     ],
   })
 
