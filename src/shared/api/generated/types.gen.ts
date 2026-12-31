@@ -377,6 +377,47 @@ export type AdjustPharmacyStockDto = {
     quantityOnHand: number;
 };
 
+export type PharmacyReservationItemDto = {
+    id: string;
+    pharmacyId: string;
+    inventoryItemId: string;
+    medicineName: string;
+    packaging: string;
+    requiresPrescription: boolean;
+    patientName: string;
+    patientPhone: string | null;
+    pickupCode: string;
+    quantity: number;
+    unitPriceFcfa: number;
+    totalPriceFcfa: number;
+    status: 'PENDING' | 'READY' | 'COMPLETED' | 'UNAVAILABLE' | 'CANCELLED' | 'EXPIRED';
+    expiresAt: string;
+    confirmedAt: string | null;
+    dispensedAt: string | null;
+    createdAt: string;
+};
+
+export type PharmacyReservationListResponseDto = {
+    pharmacyId: string;
+    allCount: number;
+    pendingCount: number;
+    readyCount: number;
+    completedCount: number;
+    items: Array<PharmacyReservationItemDto>;
+};
+
+export type CreateCounterReservationDto = {
+    inventoryItemId: string;
+    patientName: string;
+    patientPhone?: string;
+    quantity?: number;
+    notes?: string;
+};
+
+export type CompletePickupDto = {
+    pickupCode: string;
+};
+
 export type AdminDailyCountDto = {
     date: string;
     count: number;
@@ -1331,6 +1372,216 @@ export type PharmaciesControllerAdjustPharmacyStockResponses = {
 };
 
 export type PharmaciesControllerAdjustPharmacyStockResponse = PharmaciesControllerAdjustPharmacyStockResponses[keyof PharmaciesControllerAdjustPharmacyStockResponses];
+
+export type PharmaciesControllerListPharmacyReservationsData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+    };
+    query?: {
+        q?: string;
+        status?: 'PENDING' | 'READY' | 'COMPLETED' | 'UNAVAILABLE' | 'CANCELLED' | 'EXPIRED';
+    };
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations';
+};
+
+export type PharmaciesControllerListPharmacyReservationsErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé
+     */
+    403: unknown;
+};
+
+export type PharmaciesControllerListPharmacyReservationsResponses = {
+    200: PharmacyReservationListResponseDto;
+};
+
+export type PharmaciesControllerListPharmacyReservationsResponse = PharmaciesControllerListPharmacyReservationsResponses[keyof PharmaciesControllerListPharmacyReservationsResponses];
+
+export type PharmaciesControllerCreateCounterReservationData = {
+    body: CreateCounterReservationDto;
+    path: {
+        pharmacyId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations';
+};
+
+export type PharmaciesControllerCreateCounterReservationErrors = {
+    /**
+     * Données réservation invalides
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé
+     */
+    403: unknown;
+    /**
+     * Produit introuvable
+     */
+    404: unknown;
+    /**
+     * Stock disponible insuffisant
+     */
+    409: unknown;
+};
+
+export type PharmaciesControllerCreateCounterReservationResponses = {
+    200: PharmacyReservationItemDto;
+};
+
+export type PharmaciesControllerCreateCounterReservationResponse = PharmaciesControllerCreateCounterReservationResponses[keyof PharmaciesControllerCreateCounterReservationResponses];
+
+export type PharmaciesControllerLookupPharmacyReservationByCodeData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+        pickupCode: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations/pickup/{pickupCode}';
+};
+
+export type PharmaciesControllerLookupPharmacyReservationByCodeErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé
+     */
+    403: unknown;
+    /**
+     * Réservation introuvable
+     */
+    404: unknown;
+};
+
+export type PharmaciesControllerLookupPharmacyReservationByCodeResponses = {
+    200: PharmacyReservationItemDto;
+};
+
+export type PharmaciesControllerLookupPharmacyReservationByCodeResponse = PharmaciesControllerLookupPharmacyReservationByCodeResponses[keyof PharmaciesControllerLookupPharmacyReservationByCodeResponses];
+
+export type PharmaciesControllerCompletePharmacyPickupData = {
+    body: CompletePickupDto;
+    path: {
+        pharmacyId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations/pickup';
+};
+
+export type PharmaciesControllerCompletePharmacyPickupErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé
+     */
+    403: unknown;
+    /**
+     * Code de retrait introuvable
+     */
+    404: unknown;
+    /**
+     * Réservation déjà remise ou annulée
+     */
+    409: unknown;
+    /**
+     * Réservation expirée
+     */
+    422: unknown;
+};
+
+export type PharmaciesControllerCompletePharmacyPickupResponses = {
+    200: PharmacyReservationItemDto;
+};
+
+export type PharmaciesControllerCompletePharmacyPickupResponse = PharmaciesControllerCompletePharmacyPickupResponses[keyof PharmaciesControllerCompletePharmacyPickupResponses];
+
+export type PharmaciesControllerConfirmPharmacyReservationData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+        reservationId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations/{reservationId}/confirm';
+};
+
+export type PharmaciesControllerConfirmPharmacyReservationErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé
+     */
+    403: unknown;
+    /**
+     * Réservation introuvable
+     */
+    404: unknown;
+    /**
+     * Statut incompatible
+     */
+    409: unknown;
+    /**
+     * Réservation expirée
+     */
+    422: unknown;
+};
+
+export type PharmaciesControllerConfirmPharmacyReservationResponses = {
+    200: PharmacyReservationItemDto;
+};
+
+export type PharmaciesControllerConfirmPharmacyReservationResponse = PharmaciesControllerConfirmPharmacyReservationResponses[keyof PharmaciesControllerConfirmPharmacyReservationResponses];
+
+export type PharmaciesControllerMarkPharmacyReservationUnavailableData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+        reservationId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations/{reservationId}/unavailable';
+};
+
+export type PharmaciesControllerMarkPharmacyReservationUnavailableErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé
+     */
+    403: unknown;
+    /**
+     * Réservation introuvable
+     */
+    404: unknown;
+    /**
+     * Statut incompatible
+     */
+    409: unknown;
+};
+
+export type PharmaciesControllerMarkPharmacyReservationUnavailableResponses = {
+    200: PharmacyReservationItemDto;
+};
+
+export type PharmaciesControllerMarkPharmacyReservationUnavailableResponse = PharmaciesControllerMarkPharmacyReservationUnavailableResponses[keyof PharmaciesControllerMarkPharmacyReservationUnavailableResponses];
 
 export type AdminControllerGetDashboardData = {
     body?: never;

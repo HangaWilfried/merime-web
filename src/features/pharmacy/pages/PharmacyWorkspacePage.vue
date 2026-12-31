@@ -163,15 +163,13 @@ function notifyComingSoon() {
             <h2 class="text-base font-semibold text-foreground">
               {{ t('pharmacy.workspace.reservationsTitle') }}
             </h2>
-            <Button
-              type="button"
-              variant="ghost"
-              class="h-auto min-h-12 gap-1 px-0 text-xs font-semibold text-primary hover:bg-transparent hover:opacity-80"
-              @click="notifyComingSoon"
+            <RouterLink
+              :to="pharmacyId ? { name: 'pharmacy-reservations', params: { pharmacyId } } : { name: 'profile' }"
+              class="inline-flex min-h-12 items-center gap-1 text-xs font-semibold text-primary hover:opacity-80"
             >
               <span>{{ t('pharmacy.workspace.seeAll') }}</span>
               <ChevronRight class="size-[18px]" aria-hidden="true" />
-            </Button>
+            </RouterLink>
           </div>
 
           <div

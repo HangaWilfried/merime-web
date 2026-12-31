@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdminControllerApprovePharmacyData, AdminControllerApprovePharmacyErrors, AdminControllerApprovePharmacyResponses, AdminControllerArchiveCatalogMedicineData, AdminControllerArchiveCatalogMedicineErrors, AdminControllerArchiveCatalogMedicineResponses, AdminControllerCreateCatalogMedicineData, AdminControllerCreateCatalogMedicineErrors, AdminControllerCreateCatalogMedicineResponses, AdminControllerGetAdminPharmacyDetailData, AdminControllerGetAdminPharmacyDetailErrors, AdminControllerGetAdminPharmacyDetailResponses, AdminControllerGetCatalogMedicineData, AdminControllerGetCatalogMedicineErrors, AdminControllerGetCatalogMedicineResponses, AdminControllerGetDashboardData, AdminControllerGetDashboardErrors, AdminControllerGetDashboardResponses, AdminControllerGetPharmacyDossierData, AdminControllerGetPharmacyDossierErrors, AdminControllerGetPharmacyDossierResponses, AdminControllerListAdminPharmaciesData, AdminControllerListAdminPharmaciesErrors, AdminControllerListAdminPharmaciesResponses, AdminControllerListCatalogData, AdminControllerListCatalogErrors, AdminControllerListCatalogResponses, AdminControllerListPendingPharmaciesData, AdminControllerListPendingPharmaciesErrors, AdminControllerListPendingPharmaciesResponses, AdminControllerReactivateAdminPharmacyData, AdminControllerReactivateAdminPharmacyErrors, AdminControllerReactivateAdminPharmacyResponses, AdminControllerReactivateCatalogMedicineData, AdminControllerReactivateCatalogMedicineErrors, AdminControllerReactivateCatalogMedicineResponses, AdminControllerRejectPharmacyData, AdminControllerRejectPharmacyErrors, AdminControllerRejectPharmacyResponses, AdminControllerRequestPharmacyPhotoData, AdminControllerRequestPharmacyPhotoErrors, AdminControllerRequestPharmacyPhotoResponses, AdminControllerReviewPharmacyDocumentData, AdminControllerReviewPharmacyDocumentErrors, AdminControllerReviewPharmacyDocumentResponses, AdminControllerSuspendAdminPharmacyData, AdminControllerSuspendAdminPharmacyErrors, AdminControllerSuspendAdminPharmacyResponses, AdminControllerUpdateCatalogMedicineData, AdminControllerUpdateCatalogMedicineErrors, AdminControllerUpdateCatalogMedicineResponses, AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses, PharmaciesControllerAddPharmacyInventoryItemData, PharmaciesControllerAddPharmacyInventoryItemErrors, PharmaciesControllerAddPharmacyInventoryItemResponses, PharmaciesControllerAddPharmacyMemberData, PharmaciesControllerAddPharmacyMemberErrors, PharmaciesControllerAddPharmacyMemberResponses, PharmaciesControllerAdjustPharmacyStockData, PharmaciesControllerAdjustPharmacyStockErrors, PharmaciesControllerAdjustPharmacyStockResponses, PharmaciesControllerCreatePharmacyData, PharmaciesControllerCreatePharmacyErrors, PharmaciesControllerCreatePharmacyResponses, PharmaciesControllerDeleteOnboardingDocumentData, PharmaciesControllerDeleteOnboardingDocumentErrors, PharmaciesControllerDeleteOnboardingDocumentResponses, PharmaciesControllerGetPharmacyDossierData, PharmaciesControllerGetPharmacyDossierErrors, PharmaciesControllerGetPharmacyDossierResponses, PharmaciesControllerGetPharmacyInventoryItemData, PharmaciesControllerGetPharmacyInventoryItemErrors, PharmaciesControllerGetPharmacyInventoryItemResponses, PharmaciesControllerGetPharmacySchedulesData, PharmaciesControllerGetPharmacySchedulesErrors, PharmaciesControllerGetPharmacySchedulesResponses, PharmaciesControllerGetPharmacyTeamData, PharmaciesControllerGetPharmacyTeamErrors, PharmaciesControllerGetPharmacyTeamResponses, PharmaciesControllerGetPharmacyWorkspaceData, PharmaciesControllerGetPharmacyWorkspaceErrors, PharmaciesControllerGetPharmacyWorkspaceResponses, PharmaciesControllerListPharmacyInventoryData, PharmaciesControllerListPharmacyInventoryErrors, PharmaciesControllerListPharmacyInventoryResponses, PharmaciesControllerPresignDocumentUploadData, PharmaciesControllerPresignDocumentUploadErrors, PharmaciesControllerPresignDocumentUploadResponses, PharmaciesControllerRemovePharmacyInventoryItemData, PharmaciesControllerRemovePharmacyInventoryItemErrors, PharmaciesControllerRemovePharmacyInventoryItemResponses, PharmaciesControllerRemovePharmacyMemberData, PharmaciesControllerRemovePharmacyMemberErrors, PharmaciesControllerRemovePharmacyMemberResponses, PharmaciesControllerSearchCentralCatalogForPharmacyData, PharmaciesControllerSearchCentralCatalogForPharmacyErrors, PharmaciesControllerSearchCentralCatalogForPharmacyResponses, PharmaciesControllerUpdatePharmacyDocumentData, PharmaciesControllerUpdatePharmacyDocumentErrors, PharmaciesControllerUpdatePharmacyDocumentResponses, PharmaciesControllerUpdatePharmacyInventoryItemData, PharmaciesControllerUpdatePharmacyInventoryItemErrors, PharmaciesControllerUpdatePharmacyInventoryItemResponses, PharmaciesControllerUpdatePharmacyMemberRoleData, PharmaciesControllerUpdatePharmacyMemberRoleErrors, PharmaciesControllerUpdatePharmacyMemberRoleResponses, PharmaciesControllerUpdatePharmacySchedulesData, PharmaciesControllerUpdatePharmacySchedulesErrors, PharmaciesControllerUpdatePharmacySchedulesResponses, UsersControllerDeleteAvatarData, UsersControllerDeleteAvatarErrors, UsersControllerDeleteAvatarResponses, UsersControllerGetMyProfileData, UsersControllerGetMyProfileErrors, UsersControllerGetMyProfileResponses, UsersControllerPresignAvatarUploadData, UsersControllerPresignAvatarUploadErrors, UsersControllerPresignAvatarUploadResponses, UsersControllerUpdateMyProfileData, UsersControllerUpdateMyProfileErrors, UsersControllerUpdateMyProfileResponses } from './types.gen';
+import type { AdminControllerApprovePharmacyData, AdminControllerApprovePharmacyErrors, AdminControllerApprovePharmacyResponses, AdminControllerArchiveCatalogMedicineData, AdminControllerArchiveCatalogMedicineErrors, AdminControllerArchiveCatalogMedicineResponses, AdminControllerCreateCatalogMedicineData, AdminControllerCreateCatalogMedicineErrors, AdminControllerCreateCatalogMedicineResponses, AdminControllerGetAdminPharmacyDetailData, AdminControllerGetAdminPharmacyDetailErrors, AdminControllerGetAdminPharmacyDetailResponses, AdminControllerGetCatalogMedicineData, AdminControllerGetCatalogMedicineErrors, AdminControllerGetCatalogMedicineResponses, AdminControllerGetDashboardData, AdminControllerGetDashboardErrors, AdminControllerGetDashboardResponses, AdminControllerGetPharmacyDossierData, AdminControllerGetPharmacyDossierErrors, AdminControllerGetPharmacyDossierResponses, AdminControllerListAdminPharmaciesData, AdminControllerListAdminPharmaciesErrors, AdminControllerListAdminPharmaciesResponses, AdminControllerListCatalogData, AdminControllerListCatalogErrors, AdminControllerListCatalogResponses, AdminControllerListPendingPharmaciesData, AdminControllerListPendingPharmaciesErrors, AdminControllerListPendingPharmaciesResponses, AdminControllerReactivateAdminPharmacyData, AdminControllerReactivateAdminPharmacyErrors, AdminControllerReactivateAdminPharmacyResponses, AdminControllerReactivateCatalogMedicineData, AdminControllerReactivateCatalogMedicineErrors, AdminControllerReactivateCatalogMedicineResponses, AdminControllerRejectPharmacyData, AdminControllerRejectPharmacyErrors, AdminControllerRejectPharmacyResponses, AdminControllerRequestPharmacyPhotoData, AdminControllerRequestPharmacyPhotoErrors, AdminControllerRequestPharmacyPhotoResponses, AdminControllerReviewPharmacyDocumentData, AdminControllerReviewPharmacyDocumentErrors, AdminControllerReviewPharmacyDocumentResponses, AdminControllerSuspendAdminPharmacyData, AdminControllerSuspendAdminPharmacyErrors, AdminControllerSuspendAdminPharmacyResponses, AdminControllerUpdateCatalogMedicineData, AdminControllerUpdateCatalogMedicineErrors, AdminControllerUpdateCatalogMedicineResponses, AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses, PharmaciesControllerAddPharmacyInventoryItemData, PharmaciesControllerAddPharmacyInventoryItemErrors, PharmaciesControllerAddPharmacyInventoryItemResponses, PharmaciesControllerAddPharmacyMemberData, PharmaciesControllerAddPharmacyMemberErrors, PharmaciesControllerAddPharmacyMemberResponses, PharmaciesControllerAdjustPharmacyStockData, PharmaciesControllerAdjustPharmacyStockErrors, PharmaciesControllerAdjustPharmacyStockResponses, PharmaciesControllerCompletePharmacyPickupData, PharmaciesControllerCompletePharmacyPickupErrors, PharmaciesControllerCompletePharmacyPickupResponses, PharmaciesControllerConfirmPharmacyReservationData, PharmaciesControllerConfirmPharmacyReservationErrors, PharmaciesControllerConfirmPharmacyReservationResponses, PharmaciesControllerCreateCounterReservationData, PharmaciesControllerCreateCounterReservationErrors, PharmaciesControllerCreateCounterReservationResponses, PharmaciesControllerCreatePharmacyData, PharmaciesControllerCreatePharmacyErrors, PharmaciesControllerCreatePharmacyResponses, PharmaciesControllerDeleteOnboardingDocumentData, PharmaciesControllerDeleteOnboardingDocumentErrors, PharmaciesControllerDeleteOnboardingDocumentResponses, PharmaciesControllerGetPharmacyDossierData, PharmaciesControllerGetPharmacyDossierErrors, PharmaciesControllerGetPharmacyDossierResponses, PharmaciesControllerGetPharmacyInventoryItemData, PharmaciesControllerGetPharmacyInventoryItemErrors, PharmaciesControllerGetPharmacyInventoryItemResponses, PharmaciesControllerGetPharmacySchedulesData, PharmaciesControllerGetPharmacySchedulesErrors, PharmaciesControllerGetPharmacySchedulesResponses, PharmaciesControllerGetPharmacyTeamData, PharmaciesControllerGetPharmacyTeamErrors, PharmaciesControllerGetPharmacyTeamResponses, PharmaciesControllerGetPharmacyWorkspaceData, PharmaciesControllerGetPharmacyWorkspaceErrors, PharmaciesControllerGetPharmacyWorkspaceResponses, PharmaciesControllerListPharmacyInventoryData, PharmaciesControllerListPharmacyInventoryErrors, PharmaciesControllerListPharmacyInventoryResponses, PharmaciesControllerListPharmacyReservationsData, PharmaciesControllerListPharmacyReservationsErrors, PharmaciesControllerListPharmacyReservationsResponses, PharmaciesControllerLookupPharmacyReservationByCodeData, PharmaciesControllerLookupPharmacyReservationByCodeErrors, PharmaciesControllerLookupPharmacyReservationByCodeResponses, PharmaciesControllerMarkPharmacyReservationUnavailableData, PharmaciesControllerMarkPharmacyReservationUnavailableErrors, PharmaciesControllerMarkPharmacyReservationUnavailableResponses, PharmaciesControllerPresignDocumentUploadData, PharmaciesControllerPresignDocumentUploadErrors, PharmaciesControllerPresignDocumentUploadResponses, PharmaciesControllerRemovePharmacyInventoryItemData, PharmaciesControllerRemovePharmacyInventoryItemErrors, PharmaciesControllerRemovePharmacyInventoryItemResponses, PharmaciesControllerRemovePharmacyMemberData, PharmaciesControllerRemovePharmacyMemberErrors, PharmaciesControllerRemovePharmacyMemberResponses, PharmaciesControllerSearchCentralCatalogForPharmacyData, PharmaciesControllerSearchCentralCatalogForPharmacyErrors, PharmaciesControllerSearchCentralCatalogForPharmacyResponses, PharmaciesControllerUpdatePharmacyDocumentData, PharmaciesControllerUpdatePharmacyDocumentErrors, PharmaciesControllerUpdatePharmacyDocumentResponses, PharmaciesControllerUpdatePharmacyInventoryItemData, PharmaciesControllerUpdatePharmacyInventoryItemErrors, PharmaciesControllerUpdatePharmacyInventoryItemResponses, PharmaciesControllerUpdatePharmacyMemberRoleData, PharmaciesControllerUpdatePharmacyMemberRoleErrors, PharmaciesControllerUpdatePharmacyMemberRoleResponses, PharmaciesControllerUpdatePharmacySchedulesData, PharmaciesControllerUpdatePharmacySchedulesErrors, PharmaciesControllerUpdatePharmacySchedulesResponses, UsersControllerDeleteAvatarData, UsersControllerDeleteAvatarErrors, UsersControllerDeleteAvatarResponses, UsersControllerGetMyProfileData, UsersControllerGetMyProfileErrors, UsersControllerGetMyProfileResponses, UsersControllerPresignAvatarUploadData, UsersControllerPresignAvatarUploadErrors, UsersControllerPresignAvatarUploadResponses, UsersControllerUpdateMyProfileData, UsersControllerUpdateMyProfileErrors, UsersControllerUpdateMyProfileResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -391,6 +391,92 @@ export const pharmaciesControllerAdjustPharmacyStock = <ThrowOnError extends boo
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Lister les réservations de l'officine
+ */
+export const pharmaciesControllerListPharmacyReservations = <ThrowOnError extends boolean = false>(options: Options<PharmaciesControllerListPharmacyReservationsData, ThrowOnError>): RequestResult<PharmaciesControllerListPharmacyReservationsResponses, PharmaciesControllerListPharmacyReservationsErrors, ThrowOnError> => (options.client ?? client).get<PharmaciesControllerListPharmacyReservationsResponses, PharmaciesControllerListPharmacyReservationsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations',
+    ...options
+});
+
+/**
+ * Créer une réservation au comptoir
+ */
+export const pharmaciesControllerCreateCounterReservation = <ThrowOnError extends boolean = false>(options: Options<PharmaciesControllerCreateCounterReservationData, ThrowOnError>): RequestResult<PharmaciesControllerCreateCounterReservationResponses, PharmaciesControllerCreateCounterReservationErrors, ThrowOnError> => (options.client ?? client).post<PharmaciesControllerCreateCounterReservationResponses, PharmaciesControllerCreateCounterReservationErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Rechercher une réservation par code de retrait
+ */
+export const pharmaciesControllerLookupPharmacyReservationByCode = <ThrowOnError extends boolean = false>(options: Options<PharmaciesControllerLookupPharmacyReservationByCodeData, ThrowOnError>): RequestResult<PharmaciesControllerLookupPharmacyReservationByCodeResponses, PharmaciesControllerLookupPharmacyReservationByCodeErrors, ThrowOnError> => (options.client ?? client).get<PharmaciesControllerLookupPharmacyReservationByCodeResponses, PharmaciesControllerLookupPharmacyReservationByCodeErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations/pickup/{pickupCode}',
+    ...options
+});
+
+/**
+ * Confirmer la remise au comptoir par code de retrait
+ */
+export const pharmaciesControllerCompletePharmacyPickup = <ThrowOnError extends boolean = false>(options: Options<PharmaciesControllerCompletePharmacyPickupData, ThrowOnError>): RequestResult<PharmaciesControllerCompletePharmacyPickupResponses, PharmaciesControllerCompletePharmacyPickupErrors, ThrowOnError> => (options.client ?? client).post<PharmaciesControllerCompletePharmacyPickupResponses, PharmaciesControllerCompletePharmacyPickupErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations/pickup',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Confirmer la disponibilité d’une réservation
+ */
+export const pharmaciesControllerConfirmPharmacyReservation = <ThrowOnError extends boolean = false>(options: Options<PharmaciesControllerConfirmPharmacyReservationData, ThrowOnError>): RequestResult<PharmaciesControllerConfirmPharmacyReservationResponses, PharmaciesControllerConfirmPharmacyReservationErrors, ThrowOnError> => (options.client ?? client).patch<PharmaciesControllerConfirmPharmacyReservationResponses, PharmaciesControllerConfirmPharmacyReservationErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations/{reservationId}/confirm',
+    ...options
+});
+
+/**
+ * Marquer une réservation indisponible et libérer le stock réservé
+ */
+export const pharmaciesControllerMarkPharmacyReservationUnavailable = <ThrowOnError extends boolean = false>(options: Options<PharmaciesControllerMarkPharmacyReservationUnavailableData, ThrowOnError>): RequestResult<PharmaciesControllerMarkPharmacyReservationUnavailableResponses, PharmaciesControllerMarkPharmacyReservationUnavailableErrors, ThrowOnError> => (options.client ?? client).patch<PharmaciesControllerMarkPharmacyReservationUnavailableResponses, PharmaciesControllerMarkPharmacyReservationUnavailableErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/pharmacies/{pharmacyId}/reservations/{reservationId}/unavailable',
+    ...options
 });
 
 /**

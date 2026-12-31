@@ -2,6 +2,9 @@ import {
   pharmaciesControllerAddPharmacyInventoryItem,
   pharmaciesControllerAddPharmacyMember,
   pharmaciesControllerAdjustPharmacyStock,
+  pharmaciesControllerCompletePharmacyPickup,
+  pharmaciesControllerConfirmPharmacyReservation,
+  pharmaciesControllerCreateCounterReservation,
   pharmaciesControllerCreatePharmacy,
   pharmaciesControllerDeleteOnboardingDocument,
   pharmaciesControllerGetPharmacyDossier,
@@ -10,6 +13,9 @@ import {
   pharmaciesControllerGetPharmacyTeam,
   pharmaciesControllerGetPharmacyWorkspace,
   pharmaciesControllerListPharmacyInventory,
+  pharmaciesControllerListPharmacyReservations,
+  pharmaciesControllerLookupPharmacyReservationByCode,
+  pharmaciesControllerMarkPharmacyReservationUnavailable,
   pharmaciesControllerPresignDocumentUpload,
   pharmaciesControllerRemovePharmacyInventoryItem,
   pharmaciesControllerRemovePharmacyMember,
@@ -24,11 +30,15 @@ import type {
   AddPharmacyMemberDto,
   AdjustPharmacyStockDto,
   CatalogSearchResponseDto,
+  CompletePickupDto,
+  CreateCounterReservationDto,
   CreatePharmacyDocumentDto,
   CreatePharmacyDto,
   PharmacyDossierViewDto,
   PharmacyInventoryItemDto,
   PharmacyInventoryListResponseDto,
+  PharmacyReservationItemDto,
+  PharmacyReservationListResponseDto,
   PharmacySchedulesResponseDto,
   PharmacyTeamResponseDto,
   PharmacyWorkspaceDto,
@@ -48,6 +58,7 @@ export type PharmacyFailure =
   | 'onpc-conflict'
   | 'document-invalid'
   | 'stock-below-reserved'
+  | 'reservation-expired'
   | 'upload-failed'
   | 'unavailable'
 
@@ -411,4 +422,112 @@ export async function removePharmacyInventoryItem(
   if (result.error !== undefined) {
     throw mapPharmacyError(result.response?.status)
   }
+}
+
+export async function listPharmacyReservations(
+  pharmacyId: string,
+  options?: { search?: string; status?: 'PENDING' | 'READY' | 'COMPLETED' },
+): Promise<PharmacyReservationListResponseDto> {
+  const result = await pharmaciesControllerListPharmacyReservations({
+    path: { pharmacyId },
+    query: {
+      q: options?.search || undefined,
+      status: options?.status || undefined,
+    },
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function createCounterReservation(
+  pharmacyId: string,
+  payload: CreateCounterReservationDto,
+): Promise<PharmacyReservationItemDto> {
+  const result = await pharmaciesControllerCreateCounterReservation({
+    path: { pharmacyId },
+    body: payload,
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function lookupPharmacyReservationByCode(
+  pharmacyId: string,
+  pickupCode: string,
+): Promise<PharmacyReservationItemDto> {
+  const result = await pharmaciesControllerLookupPharmacyReservationByCode({
+    path: { pharmacyId, pickupCode },
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function confirmPharmacyReservation(
+  pharmacyId: string,
+  reservationId: string,
+): Promise<PharmacyReservationItemDto> {
+  const result = await pharmaciesControllerConfirmPharmacyReservation({
+    path: { pharmacyId, reservationId },
+  })
+  if (result.error !== undefined) {
+    if (result.response?.status === 422) {
+      throw new PharmacyError('reservation-expired')
+    }
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function markPharmacyReservationUnavailable(
+  pharmacyId: string,
+  reservationId: string,
+): Promise<PharmacyReservationItemDto> {
+  const result = await pharmaciesControllerMarkPharmacyReservationUnavailable({
+    path: { pharmacyId, reservationId },
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function completePharmacyPickup(
+  pharmacyId: string,
+  payload: CompletePickupDto,
+): Promise<PharmacyReservationItemDto> {
+  const result = await pharmaciesControllerCompletePharmacyPickup({
+    path: { pharmacyId },
+    body: payload,
+  })
+  if (result.error !== undefined) {
+    if (result.response?.status === 422) {
+      throw new PharmacyError('reservation-expired')
+    }
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
 }

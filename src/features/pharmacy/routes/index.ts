@@ -55,4 +55,16 @@ export const pharmacyRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/PharmacyStockPage.vue'),
     meta: { robots: 'noindex, nofollow' },
   },
+  {
+    path: '/pharmacie/:pharmacyId/reservations',
+    name: 'pharmacy-reservations',
+    component: () => import('../pages/PharmacyReservationsPage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
+  {
+    path: '/pharmacie/:pharmacyId/retrait',
+    name: 'pharmacy-pickup',
+    component: () => import('../pages/PharmacyPickupPage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
 ]

@@ -55,6 +55,16 @@ async function mountWorkspacePage() {
         name: 'pharmacy-stock',
         component: { template: '<div />' },
       },
+      {
+        path: '/pharmacie/:pharmacyId/reservations',
+        name: 'pharmacy-reservations',
+        component: { template: '<div />' },
+      },
+      {
+        path: '/pharmacie/:pharmacyId/retrait',
+        name: 'pharmacy-pickup',
+        component: { template: '<div />' },
+      },
     ],
   })
 

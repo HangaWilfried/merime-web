@@ -1265,6 +1265,368 @@
         ]
       }
     },
+    "/api/v1/pharmacies/{pharmacyId}/reservations": {
+      "get": {
+        "operationId": "PharmaciesController_listPharmacyReservations",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PENDING",
+                "READY",
+                "COMPLETED",
+                "UNAVAILABLE",
+                "CANCELLED",
+                "EXPIRED"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyReservationListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Lister les réservations de l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      },
+      "post": {
+        "operationId": "PharmaciesController_createCounterReservation",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCounterReservationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyReservationItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données réservation invalides"
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Produit introuvable"
+          },
+          "409": {
+            "description": "Stock disponible insuffisant"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Créer une réservation au comptoir",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/{pharmacyId}/reservations/pickup/{pickupCode}": {
+      "get": {
+        "operationId": "PharmaciesController_lookupPharmacyReservationByCode",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "pickupCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyReservationItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Réservation introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Rechercher une réservation par code de retrait",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/{pharmacyId}/reservations/pickup": {
+      "post": {
+        "operationId": "PharmaciesController_completePharmacyPickup",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletePickupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyReservationItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Code de retrait introuvable"
+          },
+          "409": {
+            "description": "Réservation déjà remise ou annulée"
+          },
+          "422": {
+            "description": "Réservation expirée"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Confirmer la remise au comptoir par code de retrait",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/{pharmacyId}/reservations/{reservationId}/confirm": {
+      "patch": {
+        "operationId": "PharmaciesController_confirmPharmacyReservation",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyReservationItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Réservation introuvable"
+          },
+          "409": {
+            "description": "Statut incompatible"
+          },
+          "422": {
+            "description": "Réservation expirée"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Confirmer la disponibilité d’une réservation",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/{pharmacyId}/reservations/{reservationId}/unavailable": {
+      "patch": {
+        "operationId": "PharmaciesController_markPharmacyReservationUnavailable",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyReservationItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Réservation introuvable"
+          },
+          "409": {
+            "description": "Statut incompatible"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Marquer une réservation indisponible et libérer le stock réservé",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminController_getDashboard",
@@ -3375,6 +3737,185 @@
         },
         "required": [
           "quantityOnHand"
+        ]
+      },
+      "PharmacyReservationItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pharmacyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "inventoryItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicineName": {
+            "type": "string",
+            "example": "Amoxicilline 500 mg"
+          },
+          "packaging": {
+            "type": "string",
+            "example": "Boîte de 12 gélules"
+          },
+          "requiresPrescription": {
+            "type": "boolean"
+          },
+          "patientName": {
+            "type": "string",
+            "example": "Clarisse Fotso"
+          },
+          "patientPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+237691234812"
+          },
+          "pickupCode": {
+            "type": "string",
+            "example": "742-910"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 1
+          },
+          "unitPriceFcfa": {
+            "type": "number",
+            "example": 2850
+          },
+          "totalPriceFcfa": {
+            "type": "number",
+            "example": 2850
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "READY",
+              "COMPLETED",
+              "UNAVAILABLE",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "dispensedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "pharmacyId",
+          "inventoryItemId",
+          "medicineName",
+          "packaging",
+          "requiresPrescription",
+          "patientName",
+          "patientPhone",
+          "pickupCode",
+          "quantity",
+          "unitPriceFcfa",
+          "totalPriceFcfa",
+          "status",
+          "expiresAt",
+          "confirmedAt",
+          "dispensedAt",
+          "createdAt"
+        ]
+      },
+      "PharmacyReservationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "pharmacyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allCount": {
+            "type": "number"
+          },
+          "pendingCount": {
+            "type": "number"
+          },
+          "readyCount": {
+            "type": "number"
+          },
+          "completedCount": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PharmacyReservationItemDto"
+            }
+          }
+        },
+        "required": [
+          "pharmacyId",
+          "allCount",
+          "pendingCount",
+          "readyCount",
+          "completedCount",
+          "items"
+        ]
+      },
+      "CreateCounterReservationDto": {
+        "type": "object",
+        "properties": {
+          "inventoryItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientName": {
+            "type": "string",
+            "example": "Clarisse Fotso"
+          },
+          "patientPhone": {
+            "type": "string",
+            "example": "+237691234812"
+          },
+          "quantity": {
+            "type": "number",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 50
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "inventoryItemId",
+          "patientName"
+        ]
+      },
+      "CompletePickupDto": {
+        "type": "object",
+        "properties": {
+          "pickupCode": {
+            "type": "string",
+            "example": "742-910"
+          }
+        },
+        "required": [
+          "pickupCode"
         ]
       },
       "AdminDailyCountDto": {
