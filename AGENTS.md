@@ -24,11 +24,13 @@ Avant toute modification, lire:
 - TypeScript strict
 - Vite
 - Tailwind CSS
+- shadcn-vue (`reka-ui`, `@lucide/vue`, composants dans `src/shared/ui/`)
 - PWA
 - Pinia
 - Vue Router
 - Vue I18n
-- Zod
+- VeeValidate + Yup (`@vee-validate/yup`) pour la validation des formulaires
+- Zod (données externes / API)
 - TanStack Query Vue
 - Hey API pour générer les clients depuis le contrat OpenAPI du backend
 - Vitest
@@ -48,3 +50,4 @@ Avant toute modification, lire:
 - Les API passent par un service de feature.
 - Les tests E2E utilisent WireMock.
 - Toute nouvelle fonctionnalité contient ses tests ciblés.
+- Toujours relire le HTML exact des écrans Stitch dans la session courante avant de coder une UI (jamais de mémoire) et respecter fidèlement le layout, les contrôles, les en-têtes sticky opaques et le masquage de la tab bar mobile quand la maquette le prévoit.

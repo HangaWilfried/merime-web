@@ -77,8 +77,10 @@ describe('LoginPage', () => {
     const wrapper = await mountLoginPage()
     await wrapper.find('form').trigger('submit')
 
-    expect(wrapper.text()).toContain('Saisissez un numéro camerounais à 9 chiffres.')
-    expect(wrapper.text()).toContain('Saisissez votre mot de passe.')
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain('Saisissez un numéro camerounais à 9 chiffres.')
+      expect(wrapper.text()).toContain('Saisissez votre mot de passe.')
+    })
     expect(authMocks.login).not.toHaveBeenCalled()
   })
 

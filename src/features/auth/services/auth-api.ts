@@ -1,6 +1,7 @@
 import {
   authControllerGetSession,
   authControllerLogin,
+  authControllerLogout,
 } from '@/shared/api/generated/sdk.gen'
 import type {
   AuthControllerGetSessionResponse,
@@ -53,8 +54,13 @@ export async function getSession(): Promise<AuthControllerGetSessionResponse> {
   return result.data
 }
 
-export function redirectToSessionPreparation(
-  result: AuthControllerLoginResponse,
-): void {
+export async function logout(): Promise<void> {
+  const result = await authControllerLogout()
+  if (result.error !== undefined) {
+    throw new SessionError('unavailable')
+  }
+}
+
+export function redirectToSessionPreparation(result: AuthControllerLoginResponse): void {
   window.location.assign(result.redirectUrl)
 }
