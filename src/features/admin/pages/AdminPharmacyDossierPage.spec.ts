@@ -97,6 +97,11 @@ async function mountDossierPage() {
         name: 'admin-pharmacies',
         component: { template: '<div>Pharmacies</div>' },
       },
+      {
+        path: '/admin/catalogue',
+        name: 'admin-catalog',
+        component: { template: '<div>Catalogue</div>' },
+      },
       { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
       {
         path: '/session/preparation',
