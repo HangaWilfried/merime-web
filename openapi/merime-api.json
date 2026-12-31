@@ -379,6 +379,52 @@
         ]
       }
     },
+    "/api/v1/pharmacies/{pharmacyId}/workspace": {
+      "get": {
+        "operationId": "PharmaciesController_getPharmacyWorkspace",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyWorkspaceDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identifiant d'officine invalide"
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé à cette officine ou officine non active"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Récupérer le tableau de bord de l'espace pharmacie",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminController_getDashboard",
@@ -1715,6 +1761,171 @@
           "pharmacistName",
           "onpcNumber",
           "documents"
+        ]
+      },
+      "PharmacyWorkspacePharmacyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighborhood": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_VERIFICATION",
+              "ACTION_REQUIRED",
+              "ACTIVE",
+              "REJECTED",
+              "SUSPENDED"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "PHARMACIST",
+              "STAFF"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "neighborhood",
+          "status",
+          "role"
+        ]
+      },
+      "PharmacyWorkspaceKpisDto": {
+        "type": "object",
+        "properties": {
+          "pendingConfirmationsCount": {
+            "type": "number",
+            "example": 0
+          },
+          "readyPickupsCount": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "pendingConfirmationsCount",
+          "readyPickupsCount"
+        ]
+      },
+      "PharmacyWorkspaceModulesDto": {
+        "type": "object",
+        "properties": {
+          "productsCount": {
+            "type": "number",
+            "example": 0
+          },
+          "lowStockAlertsCount": {
+            "type": "number",
+            "example": 0
+          },
+          "membersCount": {
+            "type": "number",
+            "example": 1
+          }
+        },
+        "required": [
+          "productsCount",
+          "lowStockAlertsCount",
+          "membersCount"
+        ]
+      },
+      "PharmacyWorkspacePendingReservationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicineLabel": {
+            "type": "string"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "totalPriceFcfa": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_CONFIRMATION",
+              "READY_FOR_PICKUP"
+            ]
+          },
+          "pickupCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "medicineLabel",
+          "patientName",
+          "quantity",
+          "totalPriceFcfa",
+          "status",
+          "pickupCode",
+          "expiresAt"
+        ]
+      },
+      "PharmacyWorkspaceDto": {
+        "type": "object",
+        "properties": {
+          "pharmacy": {
+            "$ref": "#/components/schemas/PharmacyWorkspacePharmacyDto"
+          },
+          "isOpenNow": {
+            "type": "boolean"
+          },
+          "todayScheduleLabel": {
+            "type": "string",
+            "nullable": true,
+            "example": "08:00–20:00"
+          },
+          "kpis": {
+            "$ref": "#/components/schemas/PharmacyWorkspaceKpisDto"
+          },
+          "modules": {
+            "$ref": "#/components/schemas/PharmacyWorkspaceModulesDto"
+          },
+          "pendingReservations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PharmacyWorkspacePendingReservationDto"
+            }
+          }
+        },
+        "required": [
+          "pharmacy",
+          "isOpenNow",
+          "todayScheduleLabel",
+          "kpis",
+          "modules",
+          "pendingReservations"
         ]
       },
       "AdminDailyCountDto": {

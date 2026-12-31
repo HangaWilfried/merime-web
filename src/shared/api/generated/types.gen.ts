@@ -207,6 +207,46 @@ export type CreatePharmacyDto = {
     documents: Array<CreatePharmacyDocumentDto>;
 };
 
+export type PharmacyWorkspacePharmacyDto = {
+    id: string;
+    name: string;
+    city: string;
+    neighborhood: string;
+    status: 'PENDING_VERIFICATION' | 'ACTION_REQUIRED' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED';
+    role: 'OWNER' | 'PHARMACIST' | 'STAFF';
+};
+
+export type PharmacyWorkspaceKpisDto = {
+    pendingConfirmationsCount: number;
+    readyPickupsCount: number;
+};
+
+export type PharmacyWorkspaceModulesDto = {
+    productsCount: number;
+    lowStockAlertsCount: number;
+    membersCount: number;
+};
+
+export type PharmacyWorkspacePendingReservationDto = {
+    id: string;
+    medicineLabel: string;
+    patientName: string;
+    quantity: number;
+    totalPriceFcfa: number;
+    status: 'PENDING_CONFIRMATION' | 'READY_FOR_PICKUP';
+    pickupCode: string | null;
+    expiresAt: string;
+};
+
+export type PharmacyWorkspaceDto = {
+    pharmacy: PharmacyWorkspacePharmacyDto;
+    isOpenNow: boolean;
+    todayScheduleLabel: string | null;
+    kpis: PharmacyWorkspaceKpisDto;
+    modules: PharmacyWorkspaceModulesDto;
+    pendingReservations: Array<PharmacyWorkspacePendingReservationDto>;
+};
+
 export type AdminDailyCountDto = {
     date: string;
     count: number;
@@ -628,6 +668,36 @@ export type PharmaciesControllerCreatePharmacyResponses = {
 };
 
 export type PharmaciesControllerCreatePharmacyResponse = PharmaciesControllerCreatePharmacyResponses[keyof PharmaciesControllerCreatePharmacyResponses];
+
+export type PharmaciesControllerGetPharmacyWorkspaceData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/workspace';
+};
+
+export type PharmaciesControllerGetPharmacyWorkspaceErrors = {
+    /**
+     * Identifiant d'officine invalide
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé à cette officine ou officine non active
+     */
+    403: unknown;
+};
+
+export type PharmaciesControllerGetPharmacyWorkspaceResponses = {
+    200: PharmacyWorkspaceDto;
+};
+
+export type PharmaciesControllerGetPharmacyWorkspaceResponse = PharmaciesControllerGetPharmacyWorkspaceResponses[keyof PharmaciesControllerGetPharmacyWorkspaceResponses];
 
 export type AdminControllerGetDashboardData = {
     body?: never;

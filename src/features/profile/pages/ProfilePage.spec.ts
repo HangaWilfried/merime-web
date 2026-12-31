@@ -34,6 +34,11 @@ async function mountProfilePage(profile: UserProfileDto) {
       { path: '/profil/modifier', name: 'profile-edit', component: { template: '<div />' } },
       { path: '/pharmacie/enregistrer', name: 'pharmacy-register', component: { template: '<div />' } },
       {
+        path: '/pharmacie/:pharmacyId/espace',
+        name: 'pharmacy-workspace',
+        component: { template: '<div />' },
+      },
+      {
         path: '/session/preparation',
         name: 'session-preparation',
         component: { template: '<div />' },

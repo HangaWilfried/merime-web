@@ -1,11 +1,13 @@
 import {
   pharmaciesControllerCreatePharmacy,
   pharmaciesControllerDeleteOnboardingDocument,
+  pharmaciesControllerGetPharmacyWorkspace,
   pharmaciesControllerPresignDocumentUpload,
 } from '@/shared/api/generated/sdk.gen'
 import type {
   CreatePharmacyDocumentDto,
   CreatePharmacyDto,
+  PharmacyWorkspaceDto,
   PresignedPharmacyDocumentDto,
   PresignPharmacyDocumentDto,
 } from '@/shared/api/generated/types.gen'
@@ -13,6 +15,8 @@ import { uploadFileToPresignedUrl } from '@/shared/lib/s3-upload'
 
 export type PharmacyFailure =
   | 'unauthenticated'
+  | 'forbidden'
+  | 'not-found'
   | 'onpc-conflict'
   | 'document-invalid'
   | 'upload-failed'
@@ -95,4 +99,28 @@ export async function createPharmacy(payload: CreatePharmacyDto): Promise<void> 
             : 'unavailable',
     )
   }
+}
+
+export async function getPharmacyWorkspace(
+  pharmacyId: string,
+): Promise<PharmacyWorkspaceDto> {
+  const result = await pharmaciesControllerGetPharmacyWorkspace({
+    path: { pharmacyId },
+  })
+  if (result.error !== undefined) {
+    const status = result.response?.status
+    throw new PharmacyError(
+      status === 401
+        ? 'unauthenticated'
+        : status === 403
+          ? 'forbidden'
+          : status === 400 || status === 404
+            ? 'not-found'
+            : 'unavailable',
+    )
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
 }

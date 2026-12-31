@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   ArrowLeft,
   Bell,
+  CheckCircle2,
   ChevronRight,
   Clock,
   Globe,
@@ -68,6 +69,13 @@ const activePharmacy = computed(() => {
   }
   return list.find((item) => item.id === selectedPharmacyId.value) ?? list[0]
 })
+
+function pharmacyTargetRoute(pharmacy: { id: string; status: string }) {
+  if (pharmacy.status === 'ACTIVE') {
+    return { name: 'pharmacy-workspace', params: { pharmacyId: pharmacy.id } }
+  }
+  return { name: 'pharmacy-register' }
+}
 
 function pharmacyStatusVariant(status: string): 'success' | 'warning' | 'destructive' {
   if (status === 'ACTIVE') {
@@ -330,7 +338,7 @@ function signOut(): void {
             class="flex min-h-16 items-center justify-between gap-3 p-4 lg:p-5"
           >
             <RouterLink
-              :to="{ name: 'pharmacy-register' }"
+              :to="pharmacyTargetRoute(activePharmacy)"
               class="flex min-w-0 flex-1 flex-col gap-1 rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
             >
               <span class="truncate text-sm font-semibold text-foreground">
@@ -367,7 +375,12 @@ function signOut(): void {
                     v-for="item in profile.pharmacies"
                     :key="item.id"
                     variant="outline"
-                    class="h-auto justify-between rounded-xl px-3 py-2.5 text-left"
+                    :class="
+                      cn(
+                        'h-auto justify-between rounded-xl px-3 py-2.5 text-left',
+                        item.id === activePharmacy.id && 'border-primary bg-primary-container/35',
+                      )
+                    "
                     @click="selectedPharmacyId = item.id"
                   >
                     <span class="flex min-w-0 flex-col">
@@ -376,9 +389,16 @@ function signOut(): void {
                         {{ item.neighborhood }}, {{ item.city }}
                       </span>
                     </span>
-                    <Badge :variant="pharmacyStatusVariant(item.status)" class="shrink-0">
-                      {{ t(`profile.pharmacy.statuses.${item.status}`) }}
-                    </Badge>
+                    <span class="flex items-center gap-2 shrink-0">
+                      <Badge :variant="pharmacyStatusVariant(item.status)">
+                        {{ t(`profile.pharmacy.statuses.${item.status}`) }}
+                      </Badge>
+                      <CheckCircle2
+                        v-if="item.id === activePharmacy.id"
+                        class="size-5 text-primary"
+                        aria-hidden="true"
+                      />
+                    </span>
                   </AlertDialogAction>
                   <RouterLink
                     :to="{ name: 'pharmacy-register' }"
@@ -402,7 +422,7 @@ function signOut(): void {
 
             <RouterLink
               v-else
-              :to="{ name: 'pharmacy-register' }"
+              :to="pharmacyTargetRoute(activePharmacy)"
               :aria-label="activePharmacy.name"
               class="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
             >
