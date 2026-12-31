@@ -70,7 +70,27 @@ async function mountAdminDashboardPage() {
         name: 'admin-pending-pharmacies',
         component: { template: '<div>Dossiers</div>' },
       },
+      {
+        path: '/admin/dossiers/:id',
+        name: 'admin-pharmacy-dossier',
+        component: { template: '<div>Dossier</div>' },
+      },
+      {
+        path: '/admin/pharmacies',
+        name: 'admin-pharmacies',
+        component: { template: '<div>Pharmacies</div>' },
+      },
+      {
+        path: '/admin/catalogue',
+        name: 'admin-catalog',
+        component: { template: '<div>Catalogue</div>' },
+      },
       { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
+      {
+        path: '/admin/profil',
+        name: 'admin-profile',
+        component: { template: '<div>Admin Profil</div>' },
+      },
       {
         path: '/session/preparation',
         name: 'session-preparation',

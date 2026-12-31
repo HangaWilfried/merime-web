@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdminControllerGetDashboardData, AdminControllerGetDashboardErrors, AdminControllerGetDashboardResponses, AdminControllerListPendingPharmaciesData, AdminControllerListPendingPharmaciesErrors, AdminControllerListPendingPharmaciesResponses, AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses, PharmaciesControllerCreatePharmacyData, PharmaciesControllerCreatePharmacyErrors, PharmaciesControllerCreatePharmacyResponses, PharmaciesControllerDeleteOnboardingDocumentData, PharmaciesControllerDeleteOnboardingDocumentErrors, PharmaciesControllerDeleteOnboardingDocumentResponses, PharmaciesControllerPresignDocumentUploadData, PharmaciesControllerPresignDocumentUploadErrors, PharmaciesControllerPresignDocumentUploadResponses, UsersControllerDeleteAvatarData, UsersControllerDeleteAvatarErrors, UsersControllerDeleteAvatarResponses, UsersControllerGetMyProfileData, UsersControllerGetMyProfileErrors, UsersControllerGetMyProfileResponses, UsersControllerPresignAvatarUploadData, UsersControllerPresignAvatarUploadErrors, UsersControllerPresignAvatarUploadResponses, UsersControllerUpdateMyProfileData, UsersControllerUpdateMyProfileErrors, UsersControllerUpdateMyProfileResponses } from './types.gen';
+import type { AdminControllerApprovePharmacyData, AdminControllerApprovePharmacyErrors, AdminControllerApprovePharmacyResponses, AdminControllerArchiveCatalogMedicineData, AdminControllerArchiveCatalogMedicineErrors, AdminControllerArchiveCatalogMedicineResponses, AdminControllerCreateCatalogMedicineData, AdminControllerCreateCatalogMedicineErrors, AdminControllerCreateCatalogMedicineResponses, AdminControllerGetAdminPharmacyDetailData, AdminControllerGetAdminPharmacyDetailErrors, AdminControllerGetAdminPharmacyDetailResponses, AdminControllerGetCatalogMedicineData, AdminControllerGetCatalogMedicineErrors, AdminControllerGetCatalogMedicineResponses, AdminControllerGetDashboardData, AdminControllerGetDashboardErrors, AdminControllerGetDashboardResponses, AdminControllerGetPharmacyDossierData, AdminControllerGetPharmacyDossierErrors, AdminControllerGetPharmacyDossierResponses, AdminControllerListAdminPharmaciesData, AdminControllerListAdminPharmaciesErrors, AdminControllerListAdminPharmaciesResponses, AdminControllerListCatalogData, AdminControllerListCatalogErrors, AdminControllerListCatalogResponses, AdminControllerListPendingPharmaciesData, AdminControllerListPendingPharmaciesErrors, AdminControllerListPendingPharmaciesResponses, AdminControllerReactivateAdminPharmacyData, AdminControllerReactivateAdminPharmacyErrors, AdminControllerReactivateAdminPharmacyResponses, AdminControllerReactivateCatalogMedicineData, AdminControllerReactivateCatalogMedicineErrors, AdminControllerReactivateCatalogMedicineResponses, AdminControllerRejectPharmacyData, AdminControllerRejectPharmacyErrors, AdminControllerRejectPharmacyResponses, AdminControllerRequestPharmacyPhotoData, AdminControllerRequestPharmacyPhotoErrors, AdminControllerRequestPharmacyPhotoResponses, AdminControllerSuspendAdminPharmacyData, AdminControllerSuspendAdminPharmacyErrors, AdminControllerSuspendAdminPharmacyResponses, AdminControllerUpdateCatalogMedicineData, AdminControllerUpdateCatalogMedicineErrors, AdminControllerUpdateCatalogMedicineResponses, AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses, PharmaciesControllerCreatePharmacyData, PharmaciesControllerCreatePharmacyErrors, PharmaciesControllerCreatePharmacyResponses, PharmaciesControllerDeleteOnboardingDocumentData, PharmaciesControllerDeleteOnboardingDocumentErrors, PharmaciesControllerDeleteOnboardingDocumentResponses, PharmaciesControllerPresignDocumentUploadData, PharmaciesControllerPresignDocumentUploadErrors, PharmaciesControllerPresignDocumentUploadResponses, UsersControllerDeleteAvatarData, UsersControllerDeleteAvatarErrors, UsersControllerDeleteAvatarResponses, UsersControllerGetMyProfileData, UsersControllerGetMyProfileErrors, UsersControllerGetMyProfileResponses, UsersControllerPresignAvatarUploadData, UsersControllerPresignAvatarUploadErrors, UsersControllerPresignAvatarUploadResponses, UsersControllerUpdateMyProfileData, UsersControllerUpdateMyProfileErrors, UsersControllerUpdateMyProfileResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -180,5 +180,207 @@ export const adminControllerListPendingPharmacies = <ThrowOnError extends boolea
             type: 'apiKey'
         }],
     url: '/api/v1/admin/pharmacies/pending',
+    ...options
+});
+
+/**
+ * Lister et filtrer les pharmacies du système
+ */
+export const adminControllerListAdminPharmacies = <ThrowOnError extends boolean = false>(options?: Options<AdminControllerListAdminPharmaciesData, ThrowOnError>): RequestResult<AdminControllerListAdminPharmaciesResponses, AdminControllerListAdminPharmaciesErrors, ThrowOnError> => (options?.client ?? client).get<AdminControllerListAdminPharmaciesResponses, AdminControllerListAdminPharmaciesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/pharmacies',
+    ...options
+});
+
+/**
+ * Consulter le détail d'un dossier pharmacie
+ */
+export const adminControllerGetPharmacyDossier = <ThrowOnError extends boolean = false>(options: Options<AdminControllerGetPharmacyDossierData, ThrowOnError>): RequestResult<AdminControllerGetPharmacyDossierResponses, AdminControllerGetPharmacyDossierErrors, ThrowOnError> => (options.client ?? client).get<AdminControllerGetPharmacyDossierResponses, AdminControllerGetPharmacyDossierErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/pharmacies/{id}',
+    ...options
+});
+
+/**
+ * Valider et activer une officine
+ */
+export const adminControllerApprovePharmacy = <ThrowOnError extends boolean = false>(options: Options<AdminControllerApprovePharmacyData, ThrowOnError>): RequestResult<AdminControllerApprovePharmacyResponses, AdminControllerApprovePharmacyErrors, ThrowOnError> => (options.client ?? client).post<AdminControllerApprovePharmacyResponses, AdminControllerApprovePharmacyErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/pharmacies/{id}/approve',
+    ...options
+});
+
+/**
+ * Demander une pièce complémentaire (statut Action requise)
+ */
+export const adminControllerRequestPharmacyPhoto = <ThrowOnError extends boolean = false>(options: Options<AdminControllerRequestPharmacyPhotoData, ThrowOnError>): RequestResult<AdminControllerRequestPharmacyPhotoResponses, AdminControllerRequestPharmacyPhotoErrors, ThrowOnError> => (options.client ?? client).post<AdminControllerRequestPharmacyPhotoResponses, AdminControllerRequestPharmacyPhotoErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/pharmacies/{id}/request-photo',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Refuser un dossier de pharmacie
+ */
+export const adminControllerRejectPharmacy = <ThrowOnError extends boolean = false>(options: Options<AdminControllerRejectPharmacyData, ThrowOnError>): RequestResult<AdminControllerRejectPharmacyResponses, AdminControllerRejectPharmacyErrors, ThrowOnError> => (options.client ?? client).post<AdminControllerRejectPharmacyResponses, AdminControllerRejectPharmacyErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/pharmacies/{id}/reject',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lister et filtrer les médicaments du catalogue central
+ */
+export const adminControllerListCatalog = <ThrowOnError extends boolean = false>(options?: Options<AdminControllerListCatalogData, ThrowOnError>): RequestResult<AdminControllerListCatalogResponses, AdminControllerListCatalogErrors, ThrowOnError> => (options?.client ?? client).get<AdminControllerListCatalogResponses, AdminControllerListCatalogErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/catalog',
+    ...options
+});
+
+/**
+ * Ajouter un médicament au catalogue central
+ */
+export const adminControllerCreateCatalogMedicine = <ThrowOnError extends boolean = false>(options: Options<AdminControllerCreateCatalogMedicineData, ThrowOnError>): RequestResult<AdminControllerCreateCatalogMedicineResponses, AdminControllerCreateCatalogMedicineErrors, ThrowOnError> => (options.client ?? client).post<AdminControllerCreateCatalogMedicineResponses, AdminControllerCreateCatalogMedicineErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/catalog',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Consulter le détail d'un médicament du catalogue
+ */
+export const adminControllerGetCatalogMedicine = <ThrowOnError extends boolean = false>(options: Options<AdminControllerGetCatalogMedicineData, ThrowOnError>): RequestResult<AdminControllerGetCatalogMedicineResponses, AdminControllerGetCatalogMedicineErrors, ThrowOnError> => (options.client ?? client).get<AdminControllerGetCatalogMedicineResponses, AdminControllerGetCatalogMedicineErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/catalog/{id}',
+    ...options
+});
+
+/**
+ * Modifier un médicament du catalogue central
+ */
+export const adminControllerUpdateCatalogMedicine = <ThrowOnError extends boolean = false>(options: Options<AdminControllerUpdateCatalogMedicineData, ThrowOnError>): RequestResult<AdminControllerUpdateCatalogMedicineResponses, AdminControllerUpdateCatalogMedicineErrors, ThrowOnError> => (options.client ?? client).patch<AdminControllerUpdateCatalogMedicineResponses, AdminControllerUpdateCatalogMedicineErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/catalog/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Archiver un médicament du catalogue central
+ */
+export const adminControllerArchiveCatalogMedicine = <ThrowOnError extends boolean = false>(options: Options<AdminControllerArchiveCatalogMedicineData, ThrowOnError>): RequestResult<AdminControllerArchiveCatalogMedicineResponses, AdminControllerArchiveCatalogMedicineErrors, ThrowOnError> => (options.client ?? client).post<AdminControllerArchiveCatalogMedicineResponses, AdminControllerArchiveCatalogMedicineErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/catalog/{id}/archive',
+    ...options
+});
+
+/**
+ * Réactiver un médicament archivé du catalogue central
+ */
+export const adminControllerReactivateCatalogMedicine = <ThrowOnError extends boolean = false>(options: Options<AdminControllerReactivateCatalogMedicineData, ThrowOnError>): RequestResult<AdminControllerReactivateCatalogMedicineResponses, AdminControllerReactivateCatalogMedicineErrors, ThrowOnError> => (options.client ?? client).post<AdminControllerReactivateCatalogMedicineResponses, AdminControllerReactivateCatalogMedicineErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/catalog/{id}/reactivate',
+    ...options
+});
+
+/**
+ * Consulter la fiche d'une pharmacie du système
+ */
+export const adminControllerGetAdminPharmacyDetail = <ThrowOnError extends boolean = false>(options: Options<AdminControllerGetAdminPharmacyDetailData, ThrowOnError>): RequestResult<AdminControllerGetAdminPharmacyDetailResponses, AdminControllerGetAdminPharmacyDetailErrors, ThrowOnError> => (options.client ?? client).get<AdminControllerGetAdminPharmacyDetailResponses, AdminControllerGetAdminPharmacyDetailErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/pharmacies/{id}/detail',
+    ...options
+});
+
+/**
+ * Suspendre une pharmacie active
+ */
+export const adminControllerSuspendAdminPharmacy = <ThrowOnError extends boolean = false>(options: Options<AdminControllerSuspendAdminPharmacyData, ThrowOnError>): RequestResult<AdminControllerSuspendAdminPharmacyResponses, AdminControllerSuspendAdminPharmacyErrors, ThrowOnError> => (options.client ?? client).post<AdminControllerSuspendAdminPharmacyResponses, AdminControllerSuspendAdminPharmacyErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/pharmacies/{id}/suspend',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Réactiver une pharmacie suspendue
+ */
+export const adminControllerReactivateAdminPharmacy = <ThrowOnError extends boolean = false>(options: Options<AdminControllerReactivateAdminPharmacyData, ThrowOnError>): RequestResult<AdminControllerReactivateAdminPharmacyResponses, AdminControllerReactivateAdminPharmacyErrors, ThrowOnError> => (options.client ?? client).post<AdminControllerReactivateAdminPharmacyResponses, AdminControllerReactivateAdminPharmacyErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/pharmacies/{id}/reactivate',
     ...options
 });

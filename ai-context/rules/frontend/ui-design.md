@@ -18,6 +18,15 @@ exact [Nom de l’écran]. Affiche-moi d’abord son ID et son contenu avant de 
 projet. Si un outil échoue ou renvoie un résultat vide, arrête-toi et donne-moi l’erreur brute au
 lieu d’improviser.
 
+## Fidélité stricte aux maquettes Stitch
+
+- **Lecture obligatoire dans la session courante** : avant d'écrire ou de modifier un composant d'interface, toujours relire le HTML exact des écrans Stitch concernés (y compris après une reprise ou compaction de contexte — ne jamais coder de mémoire).
+- **Respect structurel complet** : reproduire exactement la structure du design (présence ou absence de carte englobante, présence ou absence de sous-titre, ordre des champs, champs combinés comme `Dosage + Unité`, type de contrôle tel que sélecteur ou chips pill).
+- **Navigation et en-têtes mobiles** :
+  - Vérifier systématiquement sur la maquette si la barre de navigation mobile (tab bar) doit être **masquée** (utiliser `hide-mobile-nav` sur `AppShell` pour les formulaires et pages de détail) ou **affichée**.
+  - Tout en-tête `sticky top-0` doit avoir un fond opaque (`bg-background` sur mobile, `lg:bg-card` sur desktop) afin que le contenu défilant ne se mélange jamais au titre.
+  - Les écrans avec barre d'actions fixe en bas (`Annuler` / `Créer`, etc.) doivent utiliser une barre `sticky bottom-0` dédiée avec boutons `rounded-full`.
+
 ## Charte Merime visible dans les maquettes
 
 - Couleur principale: vert `#006B5E`.
@@ -38,6 +47,7 @@ lieu d’improviser.
 
 ## Interdictions
 
+- Ne pas coder une interface de mémoire ou improviser un formulaire/layout générique sans avoir relu le HTML Stitch exact dans la session courante.
 - Ne pas inventer une nouvelle palette.
 - Ne pas remplacer les composants `shadcn-vue` par des éléments natifs sans justification.
 - Ne pas introduire une nouvelle famille d'icônes.

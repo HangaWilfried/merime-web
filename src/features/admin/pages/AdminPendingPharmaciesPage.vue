@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getSession, SessionError, setPostAuthRedirect } from '@/features/auth'
 import { AppShell } from '@/shared/layout'
-import { Badge, Button, Card } from '@/shared/ui'
+import { Badge, Button } from '@/shared/ui'
 import { useAdminNavItems } from '../lib/admin-nav'
 import {
   AdminError,
@@ -113,12 +113,16 @@ async function retryList(): Promise<void> {
     </template>
 
     <template #header-actions>
-      <Badge v-if="pendingData" variant="warning" class="whitespace-nowrap tabular-nums">
+      <Badge
+        v-if="pendingData && pendingData.total > 0"
+        variant="warning"
+        class="whitespace-nowrap tabular-nums"
+      >
         {{ t('admin.pending.queueCount', { count: pendingData.total }) }}
       </Badge>
     </template>
 
-    <div class="mx-auto flex w-full max-w-[390px] flex-col gap-3 lg:max-w-3xl" aria-live="polite">
+    <div class="mx-auto flex w-full max-w-[390px] flex-1 flex-col gap-3 lg:max-w-3xl" aria-live="polite">
       <p v-if="pendingQuery.isPending.value" class="py-8 text-center text-sm text-muted-foreground">
         {{ t('admin.pending.loading') }}
       </p>
@@ -131,9 +135,9 @@ async function retryList(): Promise<void> {
       </div>
 
       <template v-else-if="pendingData">
-        <Card
+        <div
           v-if="pendingData.items.length === 0"
-          class="flex flex-col items-center gap-3 rounded-2xl p-8 text-center"
+          class="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center lg:flex-none lg:rounded-2xl lg:border lg:border-border lg:bg-card lg:shadow-xs"
         >
           <span
             class="inline-flex size-12 items-center justify-center rounded-full bg-success-container text-on-success-container"
@@ -141,15 +145,15 @@ async function retryList(): Promise<void> {
           >
             <CheckCircle2 class="size-6" />
           </span>
-          <h2 class="text-base font-semibold text-foreground">
+          <h2 class="text-sm font-medium text-muted-foreground">
             {{ t('admin.pending.emptyTitle') }}
           </h2>
-        </Card>
+        </div>
 
         <RouterLink
           v-for="item in pendingData.items"
           :key="item.id"
-          :to="{ name: 'admin-pending-pharmacies' }"
+          :to="{ name: 'admin-pharmacy-dossier', params: { id: item.id } }"
           class="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
         >
           <div class="flex min-w-0 flex-1 flex-col gap-1">

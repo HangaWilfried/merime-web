@@ -68,6 +68,21 @@ async function mountPendingPage() {
         name: 'admin-pending-pharmacies',
         component: AdminPendingPharmaciesPage,
       },
+      {
+        path: '/admin/dossiers/:id',
+        name: 'admin-pharmacy-dossier',
+        component: { template: '<div>Dossier</div>' },
+      },
+      {
+        path: '/admin/pharmacies',
+        name: 'admin-pharmacies',
+        component: { template: '<div>Pharmacies</div>' },
+      },
+      {
+        path: '/admin/catalogue',
+        name: 'admin-catalog',
+        component: { template: '<div>Catalogue</div>' },
+      },
       { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
       {
         path: '/session/preparation',
@@ -136,7 +151,7 @@ describe('AdminPendingPharmaciesPage', () => {
 
     const { wrapper } = await mountPendingPage()
 
-    expect(wrapper.text()).toContain('0 à traiter')
+    expect(wrapper.text()).not.toContain('0 à traiter')
     expect(wrapper.text()).toContain('Aucun dossier en attente')
   })
 

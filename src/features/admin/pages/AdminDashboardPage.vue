@@ -287,7 +287,7 @@ async function retryDashboard(): Promise<void> {
             <RouterLink
               v-for="item in dashboard.recentPendingPharmacies"
               :key="item.id"
-              :to="{ name: 'admin-dashboard' }"
+              :to="{ name: 'admin-pharmacy-dossier', params: { id: item.id } }"
               class="flex items-center justify-between gap-3 p-4 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
             >
               <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -348,7 +348,7 @@ async function retryDashboard(): Promise<void> {
           </RouterLink>
 
           <RouterLink
-            :to="{ name: 'profile' }"
+            :to="{ name: 'admin-profile' }"
             class="flex min-h-14 items-center justify-between gap-3 px-4 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
           >
             <span class="flex min-w-0 items-center gap-3">
