@@ -292,5 +292,18 @@ export const fr = {
       updatedTitle: 'Modifications enregistrées',
       updatedSubtitle: 'La fiche du médicament a été mise à jour dans le catalogue central.',
     },
+    profile: {
+      title: 'Profil',
+      back: 'Retour au tableau de bord',
+      identityLabel: 'Identité administrateur',
+      preferencesLabel: 'Préférences et sécurité',
+      notifications: 'Notifications',
+      notificationsEnabled: 'Activées',
+      security: 'Mot de passe & sécurité',
+      language: 'Langue',
+      languageFr: 'Français',
+      languageEn: 'English',
+      logout: 'Déconnexion',
+    },
   },
 }

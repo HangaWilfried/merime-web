@@ -55,4 +55,10 @@ export const adminRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/AdminCatalogEditPage.vue'),
     meta: { robots: 'noindex, nofollow' },
   },
+  {
+    path: '/admin/profil',
+    name: 'admin-profile',
+    component: () => import('../pages/AdminProfilePage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
 ]

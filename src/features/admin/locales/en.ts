@@ -291,5 +291,18 @@ export const en = {
       updatedTitle: 'Changes saved',
       updatedSubtitle: 'The medicine record has been updated in the central catalog.',
     },
+    profile: {
+      title: 'Profile',
+      back: 'Back to dashboard',
+      identityLabel: 'Administrator identity',
+      preferencesLabel: 'Preferences and security',
+      notifications: 'Notifications',
+      notificationsEnabled: 'Enabled',
+      security: 'Password & security',
+      language: 'Language',
+      languageFr: 'Français',
+      languageEn: 'English',
+      logout: 'Log out',
+    },
   },
 }

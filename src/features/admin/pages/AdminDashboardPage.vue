@@ -348,7 +348,7 @@ async function retryDashboard(): Promise<void> {
           </RouterLink>
 
           <RouterLink
-            :to="{ name: 'profile' }"
+            :to="{ name: 'admin-profile' }"
             class="flex min-h-14 items-center justify-between gap-3 px-4 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
           >
             <span class="flex min-w-0 items-center gap-3">
