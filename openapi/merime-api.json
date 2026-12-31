@@ -1667,6 +1667,14 @@
         "operationId": "PatientController_searchMedicines",
         "parameters": [
           {
+            "name": "x-merime-unlock-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
@@ -1704,6 +1712,14 @@
             "in": "query",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "unlockToken",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1967,6 +1983,88 @@
         "summary": "Annuler une réservation patient et libérer le stock réservé",
         "tags": [
           "Patient"
+        ]
+      }
+    },
+    "/api/v1/payments/unlock": {
+      "post": {
+        "operationId": "PaymentsController_initiateUnlockPayment",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitiateUnlockPaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentStatusResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Initier un paiement Mobile Money (100 FCFA) via CamPay pour débloquer les résultats",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/payments/{paymentId}/status": {
+      "get": {
+        "operationId": "PaymentsController_getPaymentStatus",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentStatusResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Paiement introuvable"
+          }
+        },
+        "summary": "Vérifier côté serveur le statut d’un paiement Mobile Money",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/payments/webhooks/campay": {
+      "post": {
+        "operationId": "PaymentsController_handleCampayWebhook",
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Signature webhook invalide"
+          }
+        },
+        "summary": "Webhook de confirmation CamPay",
+        "tags": [
+          "Payments"
         ]
       }
     },
@@ -4390,6 +4488,12 @@
       "PatientMedicineSearchResponseDto": {
         "type": "object",
         "properties": {
+          "unlocked": {
+            "type": "boolean"
+          },
+          "availableOffersCount": {
+            "type": "number"
+          },
           "items": {
             "type": "array",
             "items": {
@@ -4410,6 +4514,8 @@
           }
         },
         "required": [
+          "unlocked",
+          "availableOffersCount",
           "items",
           "cities",
           "neighborhoods"
@@ -4728,6 +4834,122 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "UnlockSearchContextDto": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighborhood": {
+            "type": "string"
+          }
+        }
+      },
+      "InitiateUnlockPaymentDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "MTN_MOMO",
+              "ORANGE_MONEY"
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "example": "+237689001234"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "example": "unlock-req-12345"
+          },
+          "searchContext": {
+            "$ref": "#/components/schemas/UnlockSearchContextDto"
+          }
+        },
+        "required": [
+          "method",
+          "phone",
+          "idempotencyKey"
+        ]
+      },
+      "PaymentStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "PENDING",
+              "AUTHORIZED",
+              "COMPLETED",
+              "FAILED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "MTN_MOMO",
+              "ORANGE_MONEY"
+            ]
+          },
+          "payerPhone": {
+            "type": "string",
+            "example": "+237689001234"
+          },
+          "amountFcfa": {
+            "type": "number",
+            "example": 100
+          },
+          "currency": {
+            "type": "string",
+            "example": "XAF"
+          },
+          "externalReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "ussdCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "unlockToken": {
+            "type": "string",
+            "nullable": true
+          },
+          "unlockExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "paymentId",
+          "status",
+          "method",
+          "payerPhone",
+          "amountFcfa",
+          "currency",
+          "externalReference",
+          "ussdCode",
+          "unlockToken",
+          "unlockExpiresAt",
+          "createdAt"
         ]
       },
       "AdminDailyCountDto": {

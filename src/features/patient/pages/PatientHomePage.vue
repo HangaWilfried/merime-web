@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Cross, MapPin, Search, SlidersHorizontal } from '@lucide/vue'
+import { CheckCircle2, Cross, MapPin, Search, SlidersHorizontal } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '@/shared/ui/select'
 import { usePatientNavItems } from '../lib/patient-nav'
-import { searchPatientMedicines } from '../services/patient-api'
+import { getStoredUnlockToken, searchPatientMedicines } from '../services/patient-api'
 
 const { t, locale } = useI18n()
 const navItems = usePatientNavItems()
@@ -33,6 +33,7 @@ const offersQuery = useQuery({
     selectedNeighborhood.value,
     guardOnly.value,
     otcOnly.value,
+    getStoredUnlockToken() ?? '',
   ]),
   queryFn: () =>
     searchPatientMedicines({
@@ -42,6 +43,7 @@ const offersQuery = useQuery({
         selectedNeighborhood.value !== '__ALL__' ? selectedNeighborhood.value : undefined,
       guardOnly: guardOnly.value,
       requiresPrescription: otcOnly.value ? false : undefined,
+      unlockToken: getStoredUnlockToken(),
     }),
 })
 
@@ -177,6 +179,49 @@ function resetFilters() {
         <Button type="button" variant="outline" @click="offersQuery.refetch()">
           {{ t('patient.home.retry') }}
         </Button>
+      </Card>
+
+      <Card
+        v-else-if="
+          offersQuery.data.value &&
+          !offersQuery.data.value.unlocked &&
+          offersQuery.data.value.availableOffersCount > 0
+        "
+        class="p-6 text-center space-y-5"
+      >
+        <div class="flex flex-col items-center gap-3">
+          <span class="inline-flex size-12 items-center justify-center rounded-full bg-success-container text-on-success-container">
+            <CheckCircle2 class="size-6" aria-hidden="true" />
+          </span>
+          <div class="space-y-1">
+            <h2 class="font-display text-lg font-bold text-foreground">
+              {{ t('patient.unlock.availableTitle') }}
+            </h2>
+            <p class="text-sm text-muted-foreground">
+              {{
+                t('patient.unlock.availableDescription', {
+                  count: offersQuery.data.value.availableOffersCount,
+                })
+              }}
+            </p>
+          </div>
+        </div>
+
+        <RouterLink
+          :to="{
+            name: 'patient-unlock-payment',
+            query: {
+              ...(searchQuery.trim() ? { q: searchQuery.trim() } : {}),
+              ...(selectedCity !== '__ALL__' ? { city: selectedCity } : {}),
+              ...(selectedNeighborhood !== '__ALL__'
+                ? { neighborhood: selectedNeighborhood }
+                : {}),
+            },
+          }"
+          class="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 tabular-nums"
+        >
+          {{ t('patient.unlock.payButton') }}
+        </RouterLink>
       </Card>
 
       <Card v-else-if="(offersQuery.data.value?.items.length ?? 0) === 0" class="p-8 text-center space-y-2">

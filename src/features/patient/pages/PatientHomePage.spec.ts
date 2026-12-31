@@ -28,6 +28,11 @@ async function mountHomePage() {
       { path: '/creer-compte', name: 'register', component: { template: '<div />' } },
       { path: '/officine/:pharmacyId', name: 'patient-pharmacy', component: { template: '<div />' } },
       {
+        path: '/deblocage/paiement',
+        name: 'patient-unlock-payment',
+        component: { template: '<div />' },
+      },
+      {
         path: '/reserver/:pharmacyId/:inventoryItemId',
         name: 'patient-reserve',
         component: { template: '<div />' },
@@ -59,8 +64,22 @@ describe('PatientHomePage', () => {
     mockedSearch.mockReset()
   })
 
-  it('renders available medicine offers and triggers guard filter', async () => {
-    mockedSearch.mockResolvedValue({
+  it('shows 100 FCFA unlock prompt when locked and renders offers once unlocked', async () => {
+    mockedSearch.mockResolvedValueOnce({
+      unlocked: false,
+      availableOffersCount: 1,
+      cities: ['Douala'],
+      neighborhoods: ['Akwa'],
+      items: [],
+    })
+
+    const { wrapper } = await mountHomePage()
+    expect(wrapper.text()).toContain('Médicament disponible')
+    expect(wrapper.text()).toContain('Payer 100 FCFA')
+
+    mockedSearch.mockResolvedValueOnce({
+      unlocked: true,
+      availableOffersCount: 1,
       cities: ['Douala'],
       neighborhoods: ['Akwa'],
       items: [
@@ -88,12 +107,6 @@ describe('PatientHomePage', () => {
       ],
     })
 
-    const { wrapper } = await mountHomePage()
-
-    expect(wrapper.text()).toContain('Doliprane 1000 mg')
-    expect(wrapper.text()).toContain("Pharmacie d'Akwa")
-    expect(wrapper.text()).toContain('14 disponible(s)')
-
     const guardChip = wrapper
       .findAll('button')
       .find((b) => b.text().includes('De garde uniquement'))
@@ -101,6 +114,9 @@ describe('PatientHomePage', () => {
     await guardChip?.trigger('click')
     await flushPromises()
 
+    expect(wrapper.text()).toContain('Doliprane 1000 mg')
+    expect(wrapper.text()).toContain("Pharmacie d'Akwa")
+    expect(wrapper.text()).toContain('14 disponible(s)')
     expect(mockedSearch).toHaveBeenLastCalledWith(
       expect.objectContaining({ guardOnly: true }),
     )

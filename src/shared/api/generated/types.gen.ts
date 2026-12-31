@@ -452,6 +452,8 @@ export type PatientMedicineOfferDto = {
 };
 
 export type PatientMedicineSearchResponseDto = {
+    unlocked: boolean;
+    availableOffersCount: number;
     items: Array<PatientMedicineOfferDto>;
     cities: Array<string>;
     neighborhoods: Array<string>;
@@ -528,6 +530,33 @@ export type PatientReservationDto = {
 
 export type PatientReservationListResponseDto = {
     items: Array<PatientReservationDto>;
+};
+
+export type UnlockSearchContextDto = {
+    q?: string;
+    city?: string;
+    neighborhood?: string;
+};
+
+export type InitiateUnlockPaymentDto = {
+    method: 'MTN_MOMO' | 'ORANGE_MONEY';
+    phone: string;
+    idempotencyKey: string;
+    searchContext?: UnlockSearchContextDto;
+};
+
+export type PaymentStatusResponseDto = {
+    paymentId: string;
+    status: 'CREATED' | 'PENDING' | 'AUTHORIZED' | 'COMPLETED' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
+    method: 'MTN_MOMO' | 'ORANGE_MONEY';
+    payerPhone: string;
+    amountFcfa: number;
+    currency: string;
+    externalReference: string | null;
+    ussdCode: string | null;
+    unlockToken: string | null;
+    unlockExpiresAt: string | null;
+    createdAt: string;
 };
 
 export type AdminDailyCountDto = {
@@ -1717,6 +1746,9 @@ export type PharmaciesControllerMarkPharmacyReservationUnavailableResponse = Pha
 
 export type PatientControllerSearchMedicinesData = {
     body?: never;
+    headers: {
+        'x-merime-unlock-token': string;
+    };
     path?: never;
     query?: {
         q?: string;
@@ -1724,6 +1756,7 @@ export type PatientControllerSearchMedicinesData = {
         neighborhood?: string;
         guardOnly?: boolean;
         requiresPrescription?: boolean;
+        unlockToken?: string;
     };
     url: '/api/v1/patient/medicines';
 };
@@ -1876,6 +1909,55 @@ export type PatientControllerCancelReservationResponses = {
 };
 
 export type PatientControllerCancelReservationResponse = PatientControllerCancelReservationResponses[keyof PatientControllerCancelReservationResponses];
+
+export type PaymentsControllerInitiateUnlockPaymentData = {
+    body: InitiateUnlockPaymentDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payments/unlock';
+};
+
+export type PaymentsControllerInitiateUnlockPaymentResponses = {
+    201: PaymentStatusResponseDto;
+};
+
+export type PaymentsControllerInitiateUnlockPaymentResponse = PaymentsControllerInitiateUnlockPaymentResponses[keyof PaymentsControllerInitiateUnlockPaymentResponses];
+
+export type PaymentsControllerGetPaymentStatusData = {
+    body?: never;
+    path: {
+        paymentId: string;
+    };
+    query?: never;
+    url: '/api/v1/payments/{paymentId}/status';
+};
+
+export type PaymentsControllerGetPaymentStatusErrors = {
+    /**
+     * Paiement introuvable
+     */
+    404: unknown;
+};
+
+export type PaymentsControllerGetPaymentStatusResponses = {
+    200: PaymentStatusResponseDto;
+};
+
+export type PaymentsControllerGetPaymentStatusResponse = PaymentsControllerGetPaymentStatusResponses[keyof PaymentsControllerGetPaymentStatusResponses];
+
+export type PaymentsControllerHandleCampayWebhookData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payments/webhooks/campay';
+};
+
+export type PaymentsControllerHandleCampayWebhookErrors = {
+    /**
+     * Signature webhook invalide
+     */
+    401: unknown;
+};
 
 export type AdminControllerGetDashboardData = {
     body?: never;

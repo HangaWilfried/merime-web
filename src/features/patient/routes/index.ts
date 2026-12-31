@@ -34,4 +34,16 @@ export const patientRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/PatientPickupCodePage.vue'),
     meta: { robots: 'noindex, nofollow' },
   },
+  {
+    path: '/deblocage/paiement',
+    name: 'patient-unlock-payment',
+    component: () => import('../pages/PatientUnlockPaymentPage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
+  {
+    path: '/deblocage/statut/:paymentId',
+    name: 'patient-payment-status',
+    component: () => import('../pages/PatientPaymentStatusPage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
 ]

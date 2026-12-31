@@ -6,15 +6,44 @@ import {
   patientControllerListGuardPharmacies,
   patientControllerListReservations,
   patientControllerSearchMedicines,
+  paymentsControllerGetPaymentStatus,
+  paymentsControllerInitiateUnlockPayment,
 } from '@/shared/api/generated/sdk.gen'
 import type {
   CreatePatientReservationDto,
+  InitiateUnlockPaymentDto,
   PatientGuardPharmaciesResponseDto,
   PatientMedicineSearchResponseDto,
   PatientPharmacyDetailDto,
   PatientReservationDto,
   PatientReservationListResponseDto,
+  PaymentStatusResponseDto,
 } from '@/shared/api/generated/types.gen'
+
+const UNLOCK_TOKEN_STORAGE_KEY = 'merime.unlock.token'
+
+export function getStoredUnlockToken(): string | undefined {
+  if (typeof window === 'undefined') return undefined
+  try {
+    const raw = window.sessionStorage.getItem(UNLOCK_TOKEN_STORAGE_KEY)
+    return raw && raw.trim().length > 0 ? raw : undefined
+  } catch {
+    return undefined
+  }
+}
+
+export function setStoredUnlockToken(token: string | null): void {
+  if (typeof window === 'undefined') return
+  try {
+    if (token) {
+      window.sessionStorage.setItem(UNLOCK_TOKEN_STORAGE_KEY, token)
+    } else {
+      window.sessionStorage.removeItem(UNLOCK_TOKEN_STORAGE_KEY)
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 export type PatientFailure =
   | 'unauthenticated'
@@ -47,8 +76,12 @@ export async function searchPatientMedicines(params?: {
   neighborhood?: string
   guardOnly?: boolean
   requiresPrescription?: boolean
+  unlockToken?: string
 }): Promise<PatientMedicineSearchResponseDto> {
   const result = await patientControllerSearchMedicines({
+    headers: {
+      'x-merime-unlock-token': params?.unlockToken ?? '',
+    },
     query: {
       q: params?.q || undefined,
       city: params?.city || undefined,
@@ -58,7 +91,32 @@ export async function searchPatientMedicines(params?: {
         params?.requiresPrescription === undefined
           ? undefined
           : params.requiresPrescription,
+      unlockToken: params?.unlockToken || undefined,
     },
+  })
+  if (result.error !== undefined || !result.data) {
+    throw mapPatientError(result.response?.status)
+  }
+  return result.data
+}
+
+export async function initiateUnlockPayment(
+  payload: InitiateUnlockPaymentDto,
+): Promise<PaymentStatusResponseDto> {
+  const result = await paymentsControllerInitiateUnlockPayment({
+    body: payload,
+  })
+  if (result.error !== undefined || !result.data) {
+    throw mapPatientError(result.response?.status)
+  }
+  return result.data
+}
+
+export async function getUnlockPaymentStatus(
+  paymentId: string,
+): Promise<PaymentStatusResponseDto> {
+  const result = await paymentsControllerGetPaymentStatus({
+    path: { paymentId },
   })
   if (result.error !== undefined || !result.data) {
     throw mapPatientError(result.response?.status)
