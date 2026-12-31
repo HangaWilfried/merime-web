@@ -74,7 +74,7 @@ function pharmacyTargetRoute(pharmacy: { id: string; status: string }) {
   if (pharmacy.status === 'ACTIVE') {
     return { name: 'pharmacy-workspace', params: { pharmacyId: pharmacy.id } }
   }
-  return { name: 'pharmacy-register' }
+  return { name: 'pharmacy-dossier', params: { pharmacyId: pharmacy.id } }
 }
 
 function pharmacyStatusVariant(status: string): 'success' | 'warning' | 'destructive' {

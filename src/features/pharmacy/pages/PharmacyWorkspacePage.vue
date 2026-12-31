@@ -327,11 +327,9 @@ function notifyComingSoon() {
             </span>
           </Button>
 
-          <Button
-            type="button"
-            variant="ghost"
-            class="w-full h-auto min-h-14 rounded-none px-4 py-3 justify-between gap-3 text-left font-normal hover:bg-secondary"
-            @click="notifyComingSoon"
+          <RouterLink
+            :to="{ name: 'pharmacy-dossier', params: { pharmacyId } }"
+            class="w-full min-h-14 px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
           >
             <span class="flex items-center gap-3 min-w-0">
               <ShieldCheck class="size-5 text-primary shrink-0" aria-hidden="true" />
@@ -340,7 +338,7 @@ function notifyComingSoon() {
               </span>
             </span>
             <ChevronRight class="size-[18px] text-muted-foreground shrink-0" aria-hidden="true" />
-          </Button>
+          </RouterLink>
         </section>
       </template>
     </main>

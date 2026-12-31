@@ -30,6 +30,11 @@ async function mountWorkspacePage() {
         name: 'pharmacy-workspace',
         component: PharmacyWorkspacePage,
       },
+      {
+        path: '/pharmacie/:pharmacyId/dossier',
+        name: 'pharmacy-dossier',
+        component: { template: '<div />' },
+      },
     ],
   })
 

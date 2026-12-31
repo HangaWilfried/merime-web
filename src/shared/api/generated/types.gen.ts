@@ -247,6 +247,29 @@ export type PharmacyWorkspaceDto = {
     pendingReservations: Array<PharmacyWorkspacePendingReservationDto>;
 };
 
+export type PharmacyDossierDocumentDto = {
+    id: string;
+    type: 'EXERCISE_AUTHORIZATION' | 'ONPC_ATTESTATION' | 'PROFESSIONAL_INSURANCE' | 'ONPC_RECEIPT' | 'OPENING_CONFORMITY' | 'RCCM_NIU';
+    fileName: string;
+    mimeType: string;
+    sizeBytes: number;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
+};
+
+export type PharmacyDossierViewDto = {
+    id: string;
+    name: string;
+    city: string;
+    neighborhood: string;
+    pharmacistName: string;
+    onpcNumber: string;
+    status: 'PENDING_VERIFICATION' | 'ACTION_REQUIRED' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED';
+    createdAt: string;
+    verifiedAt: string | null;
+    actionRequiredMessage: string | null;
+    documents: Array<PharmacyDossierDocumentDto>;
+};
+
 export type AdminDailyCountDto = {
     date: string;
     count: number;
@@ -698,6 +721,70 @@ export type PharmaciesControllerGetPharmacyWorkspaceResponses = {
 };
 
 export type PharmaciesControllerGetPharmacyWorkspaceResponse = PharmaciesControllerGetPharmacyWorkspaceResponses[keyof PharmaciesControllerGetPharmacyWorkspaceResponses];
+
+export type PharmaciesControllerGetPharmacyDossierData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/dossier';
+};
+
+export type PharmaciesControllerGetPharmacyDossierErrors = {
+    /**
+     * Identifiant d'officine invalide
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé à cette officine
+     */
+    403: unknown;
+};
+
+export type PharmaciesControllerGetPharmacyDossierResponses = {
+    200: PharmacyDossierViewDto;
+};
+
+export type PharmaciesControllerGetPharmacyDossierResponse = PharmaciesControllerGetPharmacyDossierResponses[keyof PharmaciesControllerGetPharmacyDossierResponses];
+
+export type PharmaciesControllerUpdatePharmacyDocumentData = {
+    body: CreatePharmacyDocumentDto;
+    path: {
+        pharmacyId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/dossier/documents';
+};
+
+export type PharmaciesControllerUpdatePharmacyDocumentErrors = {
+    /**
+     * Métadonnées du document invalides
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé à cette officine, rôle insuffisant ou clé S3 non autorisée
+     */
+    403: unknown;
+    /**
+     * Fichier S3 absent, taille ou contenu binaire invalide
+     */
+    422: unknown;
+};
+
+export type PharmaciesControllerUpdatePharmacyDocumentResponses = {
+    200: PharmacyDossierViewDto;
+};
+
+export type PharmaciesControllerUpdatePharmacyDocumentResponse = PharmaciesControllerUpdatePharmacyDocumentResponses[keyof PharmaciesControllerUpdatePharmacyDocumentResponses];
 
 export type AdminControllerGetDashboardData = {
     body?: never;

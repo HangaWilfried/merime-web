@@ -425,6 +425,111 @@
         ]
       }
     },
+    "/api/v1/pharmacies/{pharmacyId}/dossier": {
+      "get": {
+        "operationId": "PharmaciesController_getPharmacyDossier",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyDossierViewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identifiant d'officine invalide"
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé à cette officine"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Consulter le dossier et les pièces d'agrément de l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/{pharmacyId}/dossier/documents": {
+      "put": {
+        "operationId": "PharmaciesController_updatePharmacyDocument",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePharmacyDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyDossierViewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Métadonnées du document invalides"
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé à cette officine, rôle insuffisant ou clé S3 non autorisée"
+          },
+          "422": {
+            "description": "Fichier S3 absent, taille ou contenu binaire invalide"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Mettre à jour ou ajouter une pièce justificative de l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminController_getDashboard",
@@ -1926,6 +2031,117 @@
           "kpis",
           "modules",
           "pendingReservations"
+        ]
+      },
+      "PharmacyDossierDocumentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "EXERCISE_AUTHORIZATION",
+              "ONPC_ATTESTATION",
+              "PROFESSIONAL_INSURANCE",
+              "ONPC_RECEIPT",
+              "OPENING_CONFORMITY",
+              "RCCM_NIU"
+            ]
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "fileName",
+          "mimeType",
+          "sizeBytes",
+          "status"
+        ]
+      },
+      "PharmacyDossierViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighborhood": {
+            "type": "string"
+          },
+          "pharmacistName": {
+            "type": "string"
+          },
+          "onpcNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_VERIFICATION",
+              "ACTION_REQUIRED",
+              "ACTIVE",
+              "REJECTED",
+              "SUSPENDED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "actionRequiredMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PharmacyDossierDocumentDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "neighborhood",
+          "pharmacistName",
+          "onpcNumber",
+          "status",
+          "createdAt",
+          "verifiedAt",
+          "actionRequiredMessage",
+          "documents"
         ]
       },
       "AdminDailyCountDto": {

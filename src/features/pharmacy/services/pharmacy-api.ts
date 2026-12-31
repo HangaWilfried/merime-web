@@ -1,12 +1,15 @@
 import {
   pharmaciesControllerCreatePharmacy,
   pharmaciesControllerDeleteOnboardingDocument,
+  pharmaciesControllerGetPharmacyDossier,
   pharmaciesControllerGetPharmacyWorkspace,
   pharmaciesControllerPresignDocumentUpload,
+  pharmaciesControllerUpdatePharmacyDocument,
 } from '@/shared/api/generated/sdk.gen'
 import type {
   CreatePharmacyDocumentDto,
   CreatePharmacyDto,
+  PharmacyDossierViewDto,
   PharmacyWorkspaceDto,
   PresignedPharmacyDocumentDto,
   PresignPharmacyDocumentDto,
@@ -116,6 +119,56 @@ export async function getPharmacyWorkspace(
           ? 'forbidden'
           : status === 400 || status === 404
             ? 'not-found'
+            : 'unavailable',
+    )
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function getPharmacyDossier(
+  pharmacyId: string,
+): Promise<PharmacyDossierViewDto> {
+  const result = await pharmaciesControllerGetPharmacyDossier({
+    path: { pharmacyId },
+  })
+  if (result.error !== undefined) {
+    const status = result.response?.status
+    throw new PharmacyError(
+      status === 401
+        ? 'unauthenticated'
+        : status === 403
+          ? 'forbidden'
+          : status === 400 || status === 404
+            ? 'not-found'
+            : 'unavailable',
+    )
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function updatePharmacyDocument(
+  pharmacyId: string,
+  payload: CreatePharmacyDocumentDto,
+): Promise<PharmacyDossierViewDto> {
+  const result = await pharmaciesControllerUpdatePharmacyDocument({
+    path: { pharmacyId },
+    body: payload,
+  })
+  if (result.error !== undefined) {
+    const status = result.response?.status
+    throw new PharmacyError(
+      status === 401
+        ? 'unauthenticated'
+        : status === 403
+          ? 'forbidden'
+          : status === 400 || status === 422
+            ? 'document-invalid'
             : 'unavailable',
     )
   }
