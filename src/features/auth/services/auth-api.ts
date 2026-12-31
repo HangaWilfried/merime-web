@@ -2,20 +2,30 @@ import {
   authControllerGetSession,
   authControllerLogin,
   authControllerLogout,
+  authControllerRegister,
 } from '@/shared/api/generated/sdk.gen'
 import type {
   AuthControllerGetSessionResponse,
   AuthControllerLoginResponse,
   LoginDto,
+  RegisterDto,
 } from '@/shared/api/generated/types.gen'
 
 export type LoginFailure = 'invalid-credentials' | 'unavailable'
+export type RegisterFailure = 'phone-conflict' | 'unavailable'
 export type SessionFailure = 'unauthenticated' | 'unavailable'
 
 export class LoginError extends Error {
   constructor(readonly reason: LoginFailure) {
     super(reason)
     this.name = 'LoginError'
+  }
+}
+
+export class RegisterError extends Error {
+  constructor(readonly reason: RegisterFailure) {
+    super(reason)
+    this.name = 'RegisterError'
   }
 }
 
@@ -35,6 +45,20 @@ export async function login(credentials: LoginDto) {
 
   if (!result.data) {
     throw new LoginError('unavailable')
+  }
+
+  return result.data
+}
+
+export async function register(payload: RegisterDto): Promise<AuthControllerLoginResponse> {
+  const result = await authControllerRegister({ body: payload })
+
+  if (result.error !== undefined) {
+    throw new RegisterError(result.response?.status === 409 ? 'phone-conflict' : 'unavailable')
+  }
+
+  if (!result.data) {
+    throw new RegisterError('unavailable')
   }
 
   return result.data

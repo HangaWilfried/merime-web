@@ -27,7 +27,10 @@ vi.mock('../services/auth-api', () => ({
 async function mountLoginPage() {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/connexion', component: LoginPage }],
+    routes: [
+      { path: '/connexion', component: LoginPage },
+      { path: '/creer-compte', name: 'register', component: { template: '<div />' } },
+    ],
   })
   await router.push('/connexion')
   await router.isReady()

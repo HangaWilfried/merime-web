@@ -15,6 +15,41 @@
         ]
       }
     },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthLoginResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Numéro de téléphone déjà enregistré"
+          }
+        },
+        "summary": "Créer un compte patient et ouvrir une session",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "AuthController_login",
@@ -1627,6 +1662,314 @@
         ]
       }
     },
+    "/api/v1/patient/medicines": {
+      "get": {
+        "operationId": "PatientController_searchMedicines",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "neighborhood",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "guardOnly",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "requiresPrescription",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientMedicineSearchResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rechercher des médicaments disponibles dans les officines actives",
+        "tags": [
+          "Patient"
+        ]
+      }
+    },
+    "/api/v1/patient/guard-pharmacies": {
+      "get": {
+        "operationId": "PatientController_listGuardPharmacies",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "neighborhood",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientGuardPharmaciesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lister les pharmacies de garde actives",
+        "tags": [
+          "Patient"
+        ]
+      }
+    },
+    "/api/v1/patient/pharmacies/{pharmacyId}": {
+      "get": {
+        "operationId": "PatientController_getPublicPharmacyDetail",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientPharmacyDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pharmacie introuvable"
+          }
+        },
+        "summary": "Consulter la fiche publique d’une officine active",
+        "tags": [
+          "Patient"
+        ]
+      }
+    },
+    "/api/v1/patient/reservations": {
+      "post": {
+        "operationId": "PatientController_createReservation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePatientReservationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientReservationDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session requise"
+          },
+          "404": {
+            "description": "Pharmacie ou produit introuvable"
+          },
+          "409": {
+            "description": "Stock disponible insuffisant"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Créer une réservation patient (à régler au comptoir)",
+        "tags": [
+          "Patient"
+        ]
+      },
+      "get": {
+        "operationId": "PatientController_listReservations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientReservationListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session requise"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Lister les réservations du patient connecté",
+        "tags": [
+          "Patient"
+        ]
+      }
+    },
+    "/api/v1/patient/reservations/{reservationId}": {
+      "get": {
+        "operationId": "PatientController_getReservation",
+        "parameters": [
+          {
+            "name": "reservationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientReservationDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session requise"
+          },
+          "404": {
+            "description": "Réservation introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Consulter le détail et le code de retrait d’une réservation",
+        "tags": [
+          "Patient"
+        ]
+      }
+    },
+    "/api/v1/patient/reservations/{reservationId}/cancel": {
+      "patch": {
+        "operationId": "PatientController_cancelReservation",
+        "parameters": [
+          {
+            "name": "reservationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientReservationDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session requise"
+          },
+          "404": {
+            "description": "Réservation introuvable"
+          },
+          "409": {
+            "description": "Réservation déjà traitée"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Annuler une réservation patient et libérer le stock réservé",
+        "tags": [
+          "Patient"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminController_getDashboard",
@@ -2498,23 +2841,41 @@
       }
     },
     "schemas": {
-      "LoginDto": {
+      "RegisterDto": {
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string",
+            "example": "Amina Ndiaye",
+            "maxLength": 120
+          },
           "phone": {
             "type": "string",
             "description": "Numéro au format international E.164",
             "example": "+237689001234"
           },
+          "city": {
+            "type": "string",
+            "example": "Douala",
+            "maxLength": 80
+          },
+          "neighborhood": {
+            "type": "string",
+            "example": "Akwa",
+            "maxLength": 80
+          },
           "password": {
             "type": "string",
-            "minLength": 1,
+            "minLength": 8,
             "maxLength": 128,
             "format": "password"
           }
         },
         "required": [
+          "name",
           "phone",
+          "city",
+          "neighborhood",
           "password"
         ]
       },
@@ -2562,6 +2923,26 @@
         "required": [
           "user",
           "redirectUrl"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Numéro au format international E.164",
+            "example": "+237689001234"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "password"
+          }
+        },
+        "required": [
+          "phone",
+          "password"
         ]
       },
       "UserPharmacySummaryDto": {
@@ -3916,6 +4297,437 @@
         },
         "required": [
           "pickupCode"
+        ]
+      },
+      "PatientMedicineOfferDto": {
+        "type": "object",
+        "properties": {
+          "inventoryItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pharmacyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pharmacyName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighborhood": {
+            "type": "string"
+          },
+          "landmark": {
+            "type": "string"
+          },
+          "counterPhone": {
+            "type": "string"
+          },
+          "isOpenNow": {
+            "type": "boolean"
+          },
+          "isOnGuardNow": {
+            "type": "boolean"
+          },
+          "medicineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "brandName": {
+            "type": "string"
+          },
+          "dci": {
+            "type": "string"
+          },
+          "dosage": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string"
+          },
+          "laboratory": {
+            "type": "string"
+          },
+          "packaging": {
+            "type": "string"
+          },
+          "requiresPrescription": {
+            "type": "boolean"
+          },
+          "priceFcfa": {
+            "type": "number",
+            "example": 2850
+          },
+          "quantityAvailable": {
+            "type": "number",
+            "example": 12
+          }
+        },
+        "required": [
+          "inventoryItemId",
+          "pharmacyId",
+          "pharmacyName",
+          "city",
+          "neighborhood",
+          "landmark",
+          "counterPhone",
+          "isOpenNow",
+          "isOnGuardNow",
+          "medicineId",
+          "brandName",
+          "dci",
+          "dosage",
+          "form",
+          "laboratory",
+          "packaging",
+          "requiresPrescription",
+          "priceFcfa",
+          "quantityAvailable"
+        ]
+      },
+      "PatientMedicineSearchResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientMedicineOfferDto"
+            }
+          },
+          "cities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "neighborhoods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "cities",
+          "neighborhoods"
+        ]
+      },
+      "PatientGuardPharmacyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighborhood": {
+            "type": "string"
+          },
+          "landmark": {
+            "type": "string"
+          },
+          "counterPhone": {
+            "type": "string"
+          },
+          "isOpenNow": {
+            "type": "boolean"
+          },
+          "isOnGuardNow": {
+            "type": "boolean"
+          },
+          "guardScheduleLabels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "availableProductsCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "neighborhood",
+          "landmark",
+          "counterPhone",
+          "isOpenNow",
+          "isOnGuardNow",
+          "guardScheduleLabels",
+          "availableProductsCount"
+        ]
+      },
+      "PatientGuardPharmaciesResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientGuardPharmacyDto"
+            }
+          },
+          "cities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "neighborhoods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "cities",
+          "neighborhoods"
+        ]
+      },
+      "PatientPharmacyScheduleDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "REGULAR",
+              "GUARD"
+            ]
+          },
+          "dayOfWeek": {
+            "type": "string",
+            "enum": [
+              "MONDAY",
+              "TUESDAY",
+              "WEDNESDAY",
+              "THURSDAY",
+              "FRIDAY",
+              "SATURDAY",
+              "SUNDAY"
+            ]
+          },
+          "openTime": {
+            "type": "string"
+          },
+          "closeTime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "dayOfWeek",
+          "openTime",
+          "closeTime"
+        ]
+      },
+      "PatientPharmacyDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighborhood": {
+            "type": "string"
+          },
+          "landmark": {
+            "type": "string"
+          },
+          "counterPhone": {
+            "type": "string"
+          },
+          "isOpenNow": {
+            "type": "boolean"
+          },
+          "isOnGuardNow": {
+            "type": "boolean"
+          },
+          "schedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientPharmacyScheduleDto"
+            }
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientMedicineOfferDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "neighborhood",
+          "landmark",
+          "counterPhone",
+          "isOpenNow",
+          "isOnGuardNow",
+          "schedules",
+          "products"
+        ]
+      },
+      "CreatePatientReservationDto": {
+        "type": "object",
+        "properties": {
+          "pharmacyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "inventoryItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 50
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "pharmacyId",
+          "inventoryItemId"
+        ]
+      },
+      "PatientReservationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pharmacyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pharmacyName": {
+            "type": "string"
+          },
+          "pharmacyCity": {
+            "type": "string"
+          },
+          "pharmacyNeighborhood": {
+            "type": "string"
+          },
+          "pharmacyLandmark": {
+            "type": "string"
+          },
+          "pharmacyCounterPhone": {
+            "type": "string"
+          },
+          "inventoryItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicineName": {
+            "type": "string"
+          },
+          "packaging": {
+            "type": "string"
+          },
+          "requiresPrescription": {
+            "type": "boolean"
+          },
+          "pickupCode": {
+            "type": "string",
+            "example": "742-910"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unitPriceFcfa": {
+            "type": "number"
+          },
+          "totalPriceFcfa": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "READY",
+              "COMPLETED",
+              "UNAVAILABLE",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "dispensedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "pharmacyId",
+          "pharmacyName",
+          "pharmacyCity",
+          "pharmacyNeighborhood",
+          "pharmacyLandmark",
+          "pharmacyCounterPhone",
+          "inventoryItemId",
+          "medicineName",
+          "packaging",
+          "requiresPrescription",
+          "pickupCode",
+          "quantity",
+          "unitPriceFcfa",
+          "totalPriceFcfa",
+          "status",
+          "expiresAt",
+          "confirmedAt",
+          "dispensedAt",
+          "createdAt"
+        ]
+      },
+      "PatientReservationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientReservationDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "AdminDailyCountDto": {

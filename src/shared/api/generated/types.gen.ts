@@ -4,11 +4,14 @@ export type ClientOptions = {
     baseUrl: string;
 };
 
-export type LoginDto = {
+export type RegisterDto = {
+    name: string;
     /**
      * Numéro au format international E.164
      */
     phone: string;
+    city: string;
+    neighborhood: string;
     password: string;
 };
 
@@ -22,6 +25,14 @@ export type AuthUserDto = {
 export type AuthLoginResponseDto = {
     user: AuthUserDto;
     redirectUrl: string;
+};
+
+export type LoginDto = {
+    /**
+     * Numéro au format international E.164
+     */
+    phone: string;
+    password: string;
 };
 
 export type UserPharmacySummaryDto = {
@@ -418,6 +429,107 @@ export type CompletePickupDto = {
     pickupCode: string;
 };
 
+export type PatientMedicineOfferDto = {
+    inventoryItemId: string;
+    pharmacyId: string;
+    pharmacyName: string;
+    city: string;
+    neighborhood: string;
+    landmark: string;
+    counterPhone: string;
+    isOpenNow: boolean;
+    isOnGuardNow: boolean;
+    medicineId: string;
+    brandName: string;
+    dci: string;
+    dosage: string;
+    form: string;
+    laboratory: string;
+    packaging: string;
+    requiresPrescription: boolean;
+    priceFcfa: number;
+    quantityAvailable: number;
+};
+
+export type PatientMedicineSearchResponseDto = {
+    items: Array<PatientMedicineOfferDto>;
+    cities: Array<string>;
+    neighborhoods: Array<string>;
+};
+
+export type PatientGuardPharmacyDto = {
+    id: string;
+    name: string;
+    city: string;
+    neighborhood: string;
+    landmark: string;
+    counterPhone: string;
+    isOpenNow: boolean;
+    isOnGuardNow: boolean;
+    guardScheduleLabels: Array<string>;
+    availableProductsCount: number;
+};
+
+export type PatientGuardPharmaciesResponseDto = {
+    items: Array<PatientGuardPharmacyDto>;
+    cities: Array<string>;
+    neighborhoods: Array<string>;
+};
+
+export type PatientPharmacyScheduleDto = {
+    type: 'REGULAR' | 'GUARD';
+    dayOfWeek: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+    openTime: string;
+    closeTime: string;
+};
+
+export type PatientPharmacyDetailDto = {
+    id: string;
+    name: string;
+    city: string;
+    neighborhood: string;
+    landmark: string;
+    counterPhone: string;
+    isOpenNow: boolean;
+    isOnGuardNow: boolean;
+    schedules: Array<PatientPharmacyScheduleDto>;
+    products: Array<PatientMedicineOfferDto>;
+};
+
+export type CreatePatientReservationDto = {
+    pharmacyId: string;
+    inventoryItemId: string;
+    quantity?: number;
+    notes?: string;
+};
+
+export type PatientReservationDto = {
+    id: string;
+    pharmacyId: string;
+    pharmacyName: string;
+    pharmacyCity: string;
+    pharmacyNeighborhood: string;
+    pharmacyLandmark: string;
+    pharmacyCounterPhone: string;
+    inventoryItemId: string;
+    medicineName: string;
+    packaging: string;
+    requiresPrescription: boolean;
+    pickupCode: string;
+    quantity: number;
+    unitPriceFcfa: number;
+    totalPriceFcfa: number;
+    status: 'PENDING' | 'READY' | 'COMPLETED' | 'UNAVAILABLE' | 'CANCELLED' | 'EXPIRED';
+    expiresAt: string;
+    confirmedAt: string | null;
+    dispensedAt: string | null;
+    createdAt: string;
+};
+
+export type PatientReservationListResponseDto = {
+    items: Array<PatientReservationDto>;
+};
+
 export type AdminDailyCountDto = {
     date: string;
     count: number;
@@ -592,6 +704,26 @@ export type AppControllerGetHelloData = {
 export type AppControllerGetHelloResponses = {
     200: unknown;
 };
+
+export type AuthControllerRegisterData = {
+    body: RegisterDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/register';
+};
+
+export type AuthControllerRegisterErrors = {
+    /**
+     * Numéro de téléphone déjà enregistré
+     */
+    409: unknown;
+};
+
+export type AuthControllerRegisterResponses = {
+    201: AuthLoginResponseDto;
+};
+
+export type AuthControllerRegisterResponse = AuthControllerRegisterResponses[keyof AuthControllerRegisterResponses];
 
 export type AuthControllerLoginData = {
     body: LoginDto;
@@ -1582,6 +1714,168 @@ export type PharmaciesControllerMarkPharmacyReservationUnavailableResponses = {
 };
 
 export type PharmaciesControllerMarkPharmacyReservationUnavailableResponse = PharmaciesControllerMarkPharmacyReservationUnavailableResponses[keyof PharmaciesControllerMarkPharmacyReservationUnavailableResponses];
+
+export type PatientControllerSearchMedicinesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        q?: string;
+        city?: string;
+        neighborhood?: string;
+        guardOnly?: boolean;
+        requiresPrescription?: boolean;
+    };
+    url: '/api/v1/patient/medicines';
+};
+
+export type PatientControllerSearchMedicinesResponses = {
+    200: PatientMedicineSearchResponseDto;
+};
+
+export type PatientControllerSearchMedicinesResponse = PatientControllerSearchMedicinesResponses[keyof PatientControllerSearchMedicinesResponses];
+
+export type PatientControllerListGuardPharmaciesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        q?: string;
+        city?: string;
+        neighborhood?: string;
+    };
+    url: '/api/v1/patient/guard-pharmacies';
+};
+
+export type PatientControllerListGuardPharmaciesResponses = {
+    200: PatientGuardPharmaciesResponseDto;
+};
+
+export type PatientControllerListGuardPharmaciesResponse = PatientControllerListGuardPharmaciesResponses[keyof PatientControllerListGuardPharmaciesResponses];
+
+export type PatientControllerGetPublicPharmacyDetailData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+    };
+    query?: never;
+    url: '/api/v1/patient/pharmacies/{pharmacyId}';
+};
+
+export type PatientControllerGetPublicPharmacyDetailErrors = {
+    /**
+     * Pharmacie introuvable
+     */
+    404: unknown;
+};
+
+export type PatientControllerGetPublicPharmacyDetailResponses = {
+    200: PatientPharmacyDetailDto;
+};
+
+export type PatientControllerGetPublicPharmacyDetailResponse = PatientControllerGetPublicPharmacyDetailResponses[keyof PatientControllerGetPublicPharmacyDetailResponses];
+
+export type PatientControllerListReservationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/patient/reservations';
+};
+
+export type PatientControllerListReservationsErrors = {
+    /**
+     * Session requise
+     */
+    401: unknown;
+};
+
+export type PatientControllerListReservationsResponses = {
+    200: PatientReservationListResponseDto;
+};
+
+export type PatientControllerListReservationsResponse = PatientControllerListReservationsResponses[keyof PatientControllerListReservationsResponses];
+
+export type PatientControllerCreateReservationData = {
+    body: CreatePatientReservationDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/patient/reservations';
+};
+
+export type PatientControllerCreateReservationErrors = {
+    /**
+     * Session requise
+     */
+    401: unknown;
+    /**
+     * Pharmacie ou produit introuvable
+     */
+    404: unknown;
+    /**
+     * Stock disponible insuffisant
+     */
+    409: unknown;
+};
+
+export type PatientControllerCreateReservationResponses = {
+    201: PatientReservationDto;
+};
+
+export type PatientControllerCreateReservationResponse = PatientControllerCreateReservationResponses[keyof PatientControllerCreateReservationResponses];
+
+export type PatientControllerGetReservationData = {
+    body?: never;
+    path: {
+        reservationId: string;
+    };
+    query?: never;
+    url: '/api/v1/patient/reservations/{reservationId}';
+};
+
+export type PatientControllerGetReservationErrors = {
+    /**
+     * Session requise
+     */
+    401: unknown;
+    /**
+     * Réservation introuvable
+     */
+    404: unknown;
+};
+
+export type PatientControllerGetReservationResponses = {
+    200: PatientReservationDto;
+};
+
+export type PatientControllerGetReservationResponse = PatientControllerGetReservationResponses[keyof PatientControllerGetReservationResponses];
+
+export type PatientControllerCancelReservationData = {
+    body?: never;
+    path: {
+        reservationId: string;
+    };
+    query?: never;
+    url: '/api/v1/patient/reservations/{reservationId}/cancel';
+};
+
+export type PatientControllerCancelReservationErrors = {
+    /**
+     * Session requise
+     */
+    401: unknown;
+    /**
+     * Réservation introuvable
+     */
+    404: unknown;
+    /**
+     * Réservation déjà traitée
+     */
+    409: unknown;
+};
+
+export type PatientControllerCancelReservationResponses = {
+    200: PatientReservationDto;
+};
+
+export type PatientControllerCancelReservationResponse = PatientControllerCancelReservationResponses[keyof PatientControllerCancelReservationResponses];
 
 export type AdminControllerGetDashboardData = {
     body?: never;

@@ -142,15 +142,12 @@ const submitLogin = handleSubmit((values) => {
       </form>
 
       <footer class="flex items-center justify-center">
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          disabled
-          class="min-h-12 w-full rounded-full text-sm font-semibold text-primary"
+        <RouterLink
+          :to="{ name: 'register' }"
+          class="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-input bg-background px-4 text-sm font-semibold text-primary shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground"
         >
           {{ t('auth.login.createAccount') }}
-        </Button>
+        </RouterLink>
       </footer>
     </main>
   </div>

@@ -28,4 +28,16 @@ describe('StatusToast', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([[null]])
     wrapper.unmount()
   })
+
+  it('emits null immediately when close button is clicked', async () => {
+    const wrapper = mount(StatusToast, {
+      props: {
+        modelValue: 'Produit mis à jour',
+      },
+    })
+
+    await wrapper.get('button[aria-label="Fermer la notification"]').trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toEqual([[null]])
+    wrapper.unmount()
+  })
 })

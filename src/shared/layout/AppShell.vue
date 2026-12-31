@@ -3,7 +3,7 @@ import type { Component } from 'vue'
 import { Bell, Moon, Sun } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useTheme } from '@/shared/composables/useTheme'
 import { cn } from '@/shared/lib/utils'
 import { Button, buttonVariants } from '@/shared/ui'
@@ -42,12 +42,17 @@ const props = withDefaults(defineProps<Props>(), {
   notificationsTo: () => ({ name: 'session-preparation' }),
   profileTo: () => ({ name: 'profile' }),
   loginTo: () => ({ name: 'login' }),
-  registerTo: () => ({ name: 'login' }),
+  registerTo: undefined,
 })
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const { isDark, toggleTheme } = useTheme()
+
+const resolvedRegisterTo = computed(
+  () => props.registerTo ?? (router.hasRoute('register') ? { name: 'register' } : props.loginTo),
+)
 
 const userInitials = computed(() => {
   if (!props.user?.name) {
@@ -188,7 +193,7 @@ function navIconStrokeWidth(item: AppNavItem): number {
 
           <div v-else class="hidden items-center gap-2 lg:flex">
             <RouterLink
-              :to="props.registerTo"
+              :to="resolvedRegisterTo"
               :class="cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'rounded-full')"
             >
               {{ t('shared.header.register') }}

@@ -13,4 +13,10 @@ export const authRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/LoginPage.vue'),
     meta: { robots: 'noindex, nofollow' },
   },
+  {
+    path: '/creer-compte',
+    name: 'register',
+    component: () => import('../pages/RegisterPage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
 ]
