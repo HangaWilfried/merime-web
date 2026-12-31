@@ -49,6 +49,7 @@ const sampleCatalog: AdminCatalogListResponseDto = {
       laboratory: 'GSK',
       packaging: 'Boîte de 12',
       requiresPrescription: true,
+      isActive: true,
       createdAt: '2026-12-30T20:00:00.000Z',
     },
     {
@@ -60,6 +61,7 @@ const sampleCatalog: AdminCatalogListResponseDto = {
       laboratory: 'Sanofi',
       packaging: 'Boîte de 8',
       requiresPrescription: false,
+      isActive: true,
       createdAt: '2026-12-30T19:00:00.000Z',
     },
   ],
@@ -84,6 +86,21 @@ async function mountCatalogPage() {
         path: '/admin/catalogue',
         name: 'admin-catalog',
         component: AdminCatalogPage,
+      },
+      {
+        path: '/admin/catalogue/ajouter',
+        name: 'admin-catalog-create',
+        component: { template: '<div>Ajouter</div>' },
+      },
+      {
+        path: '/admin/catalogue/:id',
+        name: 'admin-catalog-detail',
+        component: { template: '<div>Détail</div>' },
+      },
+      {
+        path: '/admin/catalogue/:id/modifier',
+        name: 'admin-catalog-edit',
+        component: { template: '<div>Modifier</div>' },
       },
       { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
       {
@@ -176,6 +193,26 @@ describe('AdminCatalogPage', () => {
     const { wrapper } = await mountCatalogPage()
 
     expect(wrapper.text()).toContain('Aucun médicament dans le catalogue')
+  })
+
+  it('opens the add method bottom sheet from the + FAB with manual creation link', async () => {
+    getSessionMock.mockResolvedValue({
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'Administrateur Merime',
+      phone: '+237000000003',
+      platformRole: 'ADMIN',
+    })
+    listAdminCatalogMock.mockResolvedValue(sampleCatalog)
+
+    const { wrapper } = await mountCatalogPage()
+    await wrapper.get('button[aria-label="Ajouter au catalogue"]').trigger('click')
+    await flushPromises()
+
+    expect(document.body.textContent).toContain('Créer manuellement')
+    expect(document.body.textContent).toContain('Importer un fichier')
+    const manualLink = document.body.querySelector('a[href="/admin/catalogue/ajouter"]')
+    expect(manualLink).not.toBeNull()
+    wrapper.unmount()
   })
 
   it('redirects non-ADMIN users to profile', async () => {

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdminControllerApprovePharmacyData, AdminControllerApprovePharmacyErrors, AdminControllerApprovePharmacyResponses, AdminControllerGetAdminPharmacyDetailData, AdminControllerGetAdminPharmacyDetailErrors, AdminControllerGetAdminPharmacyDetailResponses, AdminControllerGetDashboardData, AdminControllerGetDashboardErrors, AdminControllerGetDashboardResponses, AdminControllerGetPharmacyDossierData, AdminControllerGetPharmacyDossierErrors, AdminControllerGetPharmacyDossierResponses, AdminControllerListAdminPharmaciesData, AdminControllerListAdminPharmaciesErrors, AdminControllerListAdminPharmaciesResponses, AdminControllerListCatalogData, AdminControllerListCatalogErrors, AdminControllerListCatalogResponses, AdminControllerListPendingPharmaciesData, AdminControllerListPendingPharmaciesErrors, AdminControllerListPendingPharmaciesResponses, AdminControllerReactivateAdminPharmacyData, AdminControllerReactivateAdminPharmacyErrors, AdminControllerReactivateAdminPharmacyResponses, AdminControllerRejectPharmacyData, AdminControllerRejectPharmacyErrors, AdminControllerRejectPharmacyResponses, AdminControllerRequestPharmacyPhotoData, AdminControllerRequestPharmacyPhotoErrors, AdminControllerRequestPharmacyPhotoResponses, AdminControllerSuspendAdminPharmacyData, AdminControllerSuspendAdminPharmacyErrors, AdminControllerSuspendAdminPharmacyResponses, AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses, PharmaciesControllerCreatePharmacyData, PharmaciesControllerCreatePharmacyErrors, PharmaciesControllerCreatePharmacyResponses, PharmaciesControllerDeleteOnboardingDocumentData, PharmaciesControllerDeleteOnboardingDocumentErrors, PharmaciesControllerDeleteOnboardingDocumentResponses, PharmaciesControllerPresignDocumentUploadData, PharmaciesControllerPresignDocumentUploadErrors, PharmaciesControllerPresignDocumentUploadResponses, UsersControllerDeleteAvatarData, UsersControllerDeleteAvatarErrors, UsersControllerDeleteAvatarResponses, UsersControllerGetMyProfileData, UsersControllerGetMyProfileErrors, UsersControllerGetMyProfileResponses, UsersControllerPresignAvatarUploadData, UsersControllerPresignAvatarUploadErrors, UsersControllerPresignAvatarUploadResponses, UsersControllerUpdateMyProfileData, UsersControllerUpdateMyProfileErrors, UsersControllerUpdateMyProfileResponses } from './types.gen';
+import type { AdminControllerApprovePharmacyData, AdminControllerApprovePharmacyErrors, AdminControllerApprovePharmacyResponses, AdminControllerArchiveCatalogMedicineData, AdminControllerArchiveCatalogMedicineErrors, AdminControllerArchiveCatalogMedicineResponses, AdminControllerCreateCatalogMedicineData, AdminControllerCreateCatalogMedicineErrors, AdminControllerCreateCatalogMedicineResponses, AdminControllerGetAdminPharmacyDetailData, AdminControllerGetAdminPharmacyDetailErrors, AdminControllerGetAdminPharmacyDetailResponses, AdminControllerGetCatalogMedicineData, AdminControllerGetCatalogMedicineErrors, AdminControllerGetCatalogMedicineResponses, AdminControllerGetDashboardData, AdminControllerGetDashboardErrors, AdminControllerGetDashboardResponses, AdminControllerGetPharmacyDossierData, AdminControllerGetPharmacyDossierErrors, AdminControllerGetPharmacyDossierResponses, AdminControllerListAdminPharmaciesData, AdminControllerListAdminPharmaciesErrors, AdminControllerListAdminPharmaciesResponses, AdminControllerListCatalogData, AdminControllerListCatalogErrors, AdminControllerListCatalogResponses, AdminControllerListPendingPharmaciesData, AdminControllerListPendingPharmaciesErrors, AdminControllerListPendingPharmaciesResponses, AdminControllerReactivateAdminPharmacyData, AdminControllerReactivateAdminPharmacyErrors, AdminControllerReactivateAdminPharmacyResponses, AdminControllerReactivateCatalogMedicineData, AdminControllerReactivateCatalogMedicineErrors, AdminControllerReactivateCatalogMedicineResponses, AdminControllerRejectPharmacyData, AdminControllerRejectPharmacyErrors, AdminControllerRejectPharmacyResponses, AdminControllerRequestPharmacyPhotoData, AdminControllerRequestPharmacyPhotoErrors, AdminControllerRequestPharmacyPhotoResponses, AdminControllerSuspendAdminPharmacyData, AdminControllerSuspendAdminPharmacyErrors, AdminControllerSuspendAdminPharmacyResponses, AdminControllerUpdateCatalogMedicineData, AdminControllerUpdateCatalogMedicineErrors, AdminControllerUpdateCatalogMedicineResponses, AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerGetSessionData, AuthControllerGetSessionErrors, AuthControllerGetSessionResponses, AuthControllerLoginData, AuthControllerLoginErrors, AuthControllerLoginResponses, AuthControllerLogoutData, AuthControllerLogoutResponses, PharmaciesControllerCreatePharmacyData, PharmaciesControllerCreatePharmacyErrors, PharmaciesControllerCreatePharmacyResponses, PharmaciesControllerDeleteOnboardingDocumentData, PharmaciesControllerDeleteOnboardingDocumentErrors, PharmaciesControllerDeleteOnboardingDocumentResponses, PharmaciesControllerPresignDocumentUploadData, PharmaciesControllerPresignDocumentUploadErrors, PharmaciesControllerPresignDocumentUploadResponses, UsersControllerDeleteAvatarData, UsersControllerDeleteAvatarErrors, UsersControllerDeleteAvatarResponses, UsersControllerGetMyProfileData, UsersControllerGetMyProfileErrors, UsersControllerGetMyProfileResponses, UsersControllerPresignAvatarUploadData, UsersControllerPresignAvatarUploadErrors, UsersControllerPresignAvatarUploadResponses, UsersControllerUpdateMyProfileData, UsersControllerUpdateMyProfileErrors, UsersControllerUpdateMyProfileResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -266,6 +266,79 @@ export const adminControllerListCatalog = <ThrowOnError extends boolean = false>
             type: 'apiKey'
         }],
     url: '/api/v1/admin/catalog',
+    ...options
+});
+
+/**
+ * Ajouter un médicament au catalogue central
+ */
+export const adminControllerCreateCatalogMedicine = <ThrowOnError extends boolean = false>(options: Options<AdminControllerCreateCatalogMedicineData, ThrowOnError>): RequestResult<AdminControllerCreateCatalogMedicineResponses, AdminControllerCreateCatalogMedicineErrors, ThrowOnError> => (options.client ?? client).post<AdminControllerCreateCatalogMedicineResponses, AdminControllerCreateCatalogMedicineErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/catalog',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Consulter le détail d'un médicament du catalogue
+ */
+export const adminControllerGetCatalogMedicine = <ThrowOnError extends boolean = false>(options: Options<AdminControllerGetCatalogMedicineData, ThrowOnError>): RequestResult<AdminControllerGetCatalogMedicineResponses, AdminControllerGetCatalogMedicineErrors, ThrowOnError> => (options.client ?? client).get<AdminControllerGetCatalogMedicineResponses, AdminControllerGetCatalogMedicineErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/catalog/{id}',
+    ...options
+});
+
+/**
+ * Modifier un médicament du catalogue central
+ */
+export const adminControllerUpdateCatalogMedicine = <ThrowOnError extends boolean = false>(options: Options<AdminControllerUpdateCatalogMedicineData, ThrowOnError>): RequestResult<AdminControllerUpdateCatalogMedicineResponses, AdminControllerUpdateCatalogMedicineErrors, ThrowOnError> => (options.client ?? client).patch<AdminControllerUpdateCatalogMedicineResponses, AdminControllerUpdateCatalogMedicineErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/catalog/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Archiver un médicament du catalogue central
+ */
+export const adminControllerArchiveCatalogMedicine = <ThrowOnError extends boolean = false>(options: Options<AdminControllerArchiveCatalogMedicineData, ThrowOnError>): RequestResult<AdminControllerArchiveCatalogMedicineResponses, AdminControllerArchiveCatalogMedicineErrors, ThrowOnError> => (options.client ?? client).post<AdminControllerArchiveCatalogMedicineResponses, AdminControllerArchiveCatalogMedicineErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/catalog/{id}/archive',
+    ...options
+});
+
+/**
+ * Réactiver un médicament archivé du catalogue central
+ */
+export const adminControllerReactivateCatalogMedicine = <ThrowOnError extends boolean = false>(options: Options<AdminControllerReactivateCatalogMedicineData, ThrowOnError>): RequestResult<AdminControllerReactivateCatalogMedicineResponses, AdminControllerReactivateCatalogMedicineErrors, ThrowOnError> => (options.client ?? client).post<AdminControllerReactivateCatalogMedicineResponses, AdminControllerReactivateCatalogMedicineErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'merime_session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/admin/catalog/{id}/reactivate',
     ...options
 });
 

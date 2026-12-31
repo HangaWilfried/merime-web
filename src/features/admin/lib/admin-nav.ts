@@ -35,7 +35,7 @@ export function useAdminNavItems(): ComputedRef<AppNavItem[]> {
       to: { name: 'admin-catalog' },
       icon: Pill,
       activeStyle: 'stroke',
-      activeNames: ['admin-catalog'],
+      activeNames: ['admin-catalog', 'admin-catalog-create', 'admin-catalog-detail', 'admin-catalog-edit'],
     },
   ])
 }
