@@ -781,6 +781,50 @@
         "tags": [
           "Admin"
         ]
+      },
+      "post": {
+        "operationId": "AdminController_createCatalogMedicine",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreateMedicineDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCatalogItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "409": {
+            "description": "Doublon potentiel détecté"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Ajouter un médicament au catalogue central",
+        "tags": [
+          "Admin"
+        ]
       }
     },
     "/api/v1/admin/pharmacies/{id}/detail": {
@@ -1974,6 +2018,52 @@
         "required": [
           "total",
           "items"
+        ]
+      },
+      "AdminCreateMedicineDto": {
+        "type": "object",
+        "properties": {
+          "brandName": {
+            "type": "string",
+            "example": "Clamoxyl"
+          },
+          "dci": {
+            "type": "string",
+            "example": "Amoxicilline"
+          },
+          "dosage": {
+            "type": "string",
+            "example": "500 mg"
+          },
+          "form": {
+            "type": "string",
+            "example": "Gélule"
+          },
+          "laboratory": {
+            "type": "string",
+            "example": "GSK"
+          },
+          "packaging": {
+            "type": "string",
+            "example": "Boîte de 12"
+          },
+          "requiresPrescription": {
+            "type": "boolean",
+            "example": true
+          },
+          "force": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "brandName",
+          "dci",
+          "dosage",
+          "form",
+          "laboratory",
+          "packaging",
+          "requiresPrescription"
         ]
       },
       "AdminPharmacyDetailDto": {

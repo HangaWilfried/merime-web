@@ -1,13 +1,23 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
-import { ArrowLeft, Pill, Plus, Search } from '@lucide/vue'
+import { ArrowLeft, ChevronRight, FilePenLine, FileUp, Pill, Plus, Search, X } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getSession, SessionError, setPostAuthRedirect } from '@/features/auth'
 import { AppShell } from '@/shared/layout'
 import { cn } from '@/shared/lib/utils'
-import { Badge, Button, Card, Input } from '@/shared/ui'
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  Badge,
+  Button,
+  Card,
+  Input,
+} from '@/shared/ui'
 import { useAdminNavItems } from '../lib/admin-nav'
 import {
   adminCatalogQueryKey,
@@ -23,8 +33,18 @@ const route = useRoute()
 const router = useRouter()
 const navItems = useAdminNavItems()
 
-const searchInput = ref('')
+const searchInput = ref(typeof route.query.search === 'string' ? route.query.search : '')
 const selectedFilter = ref<PrescriptionFilter>('all')
+const addSheetOpen = ref(false)
+const importUnavailableNotice = ref(false)
+
+const bottomSheetClass =
+  'max-sm:top-auto max-sm:bottom-0 max-sm:w-full max-sm:max-w-[390px] max-sm:translate-y-0 max-sm:rounded-t-3xl max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:p-5 max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100'
+
+function openAddSheet(): void {
+  importUnavailableNotice.value = false
+  addSheetOpen.value = true
+}
 
 const queryFilters = computed<AdminCatalogFilterParams>(() => {
   const params: AdminCatalogFilterParams = {}
@@ -198,13 +218,99 @@ async function retryList(): Promise<void> {
 
     <!-- FAB Ajouter au catalogue -->
     <div class="pointer-events-none fixed right-4 bottom-20 z-20 lg:right-10 lg:bottom-8">
-      <RouterLink
-        :to="{ name: 'admin-catalog' }"
+      <Button
+        type="button"
+        size="icon"
         :aria-label="t('admin.catalog.addLabel')"
-        class="pointer-events-auto inline-flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-primary"
+        class="pointer-events-auto size-14 rounded-2xl shadow-lg"
+        @click="openAddSheet"
       >
         <Plus class="size-6" aria-hidden="true" />
-      </RouterLink>
+      </Button>
     </div>
+
+    <!-- Bottom Sheet : choix de la méthode d'ajout -->
+    <AlertDialog v-model:open="addSheetOpen">
+      <AlertDialogContent :class="cn('max-w-sm rounded-3xl', bottomSheetClass)">
+        <div class="mx-auto h-1 w-10 rounded-full bg-border sm:hidden" aria-hidden="true" />
+        <AlertDialogHeader class="text-left">
+          <div class="flex items-center justify-between gap-3">
+            <AlertDialogTitle class="text-lg font-semibold">
+              {{ t('admin.catalog.addSheet.title') }}
+            </AlertDialogTitle>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              :aria-label="t('admin.catalog.addSheet.close')"
+              class="-mr-2 size-11 rounded-full text-muted-foreground"
+              @click="addSheetOpen = false"
+            >
+              <X class="size-5" aria-hidden="true" />
+            </Button>
+          </div>
+          <AlertDialogDescription class="sr-only">
+            {{ t('admin.catalog.addSheet.manualSubtitle') }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+
+        <div class="flex flex-col gap-3">
+          <RouterLink
+            :to="{ name: 'admin-catalog-create' }"
+            class="flex items-center justify-between gap-3 rounded-2xl border border-border bg-background p-4 transition-colors hover:border-primary hover:bg-secondary/60 focus-visible:outline-2 focus-visible:outline-primary"
+            @click="addSheetOpen = false"
+          >
+            <div class="flex min-w-0 items-center gap-3">
+              <span
+                class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-container text-primary"
+              >
+                <FilePenLine class="size-6" aria-hidden="true" />
+              </span>
+              <div class="flex min-w-0 flex-col">
+                <span class="truncate text-sm font-semibold text-foreground">
+                  {{ t('admin.catalog.addSheet.manualTitle') }}
+                </span>
+                <span class="truncate text-xs text-muted-foreground">
+                  {{ t('admin.catalog.addSheet.manualSubtitle') }}
+                </span>
+              </div>
+            </div>
+            <ChevronRight class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          </RouterLink>
+
+          <Button
+            type="button"
+            variant="ghost"
+            class="h-auto w-full justify-between gap-3 rounded-2xl border border-border bg-background p-4 text-left font-normal hover:border-primary hover:bg-secondary/60"
+            @click="importUnavailableNotice = true"
+          >
+            <div class="flex min-w-0 items-center gap-3">
+              <span
+                class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-container text-primary"
+              >
+                <FileUp class="size-6" aria-hidden="true" />
+              </span>
+              <div class="flex min-w-0 flex-col">
+                <span class="truncate text-sm font-semibold text-foreground">
+                  {{ t('admin.catalog.addSheet.importTitle') }}
+                </span>
+                <span class="truncate text-xs text-muted-foreground">
+                  {{ t('admin.catalog.addSheet.importSubtitle') }}
+                </span>
+              </div>
+            </div>
+            <ChevronRight class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          </Button>
+
+          <p
+            v-if="importUnavailableNotice"
+            role="status"
+            class="rounded-xl bg-secondary px-3.5 py-2.5 text-xs text-muted-foreground"
+          >
+            {{ t('admin.catalog.addSheet.importUnavailable') }}
+          </p>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
   </AppShell>
 </template>

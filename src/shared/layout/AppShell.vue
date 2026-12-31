@@ -26,6 +26,7 @@ export interface AppHeaderUser {
 interface Props {
   title?: string
   navItems?: AppNavItem[]
+  hideMobileNav?: boolean
   user?: AppHeaderUser | null
   notificationsTo?: string | { name: string }
   profileTo?: string | { name: string }
@@ -36,6 +37,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   title: '',
   navItems: () => [],
+  hideMobileNav: false,
   user: null,
   notificationsTo: () => ({ name: 'session-preparation' }),
   profileTo: () => ({ name: 'profile' }),
@@ -137,7 +139,7 @@ function navIconStrokeWidth(item: AppNavItem): number {
       <header
         :class="
           cn(
-            'sticky top-0 z-30 min-h-14 items-center justify-between gap-4 px-4 py-2 lg:flex lg:min-h-16 lg:bg-card lg:px-10 lg:py-3.5 lg:shadow-xs',
+            'sticky top-0 z-30 min-h-14 items-center justify-between gap-4 bg-background px-4 py-2 lg:flex lg:min-h-16 lg:bg-card lg:px-10 lg:py-3.5 lg:shadow-xs',
             props.title || $slots.header || $slots['header-actions'] ? 'flex' : 'hidden',
           )
         "
@@ -201,14 +203,21 @@ function navIconStrokeWidth(item: AppNavItem): number {
         </div>
       </header>
 
-      <main class="mx-auto flex w-full max-w-[1040px] flex-1 flex-col px-4 py-4 pb-24 lg:px-10 lg:py-8 lg:pb-10">
+      <main
+        :class="
+          cn(
+            'mx-auto flex w-full max-w-[1040px] flex-1 flex-col px-4 py-4 lg:px-10 lg:py-8 lg:pb-10',
+            props.hideMobileNav ? 'pb-6' : 'pb-24',
+          )
+        "
+      >
         <slot />
       </main>
     </div>
 
     <!-- Mobile Bottom Navigation (Stitch 390px M3 pattern) -->
     <nav
-      v-if="props.navItems.length > 0"
+      v-if="props.navItems.length > 0 && !props.hideMobileNav"
       :aria-label="t('shared.navigation.mobile')"
       class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 gap-1 border-t border-border bg-card px-1 py-1 lg:hidden"
     >

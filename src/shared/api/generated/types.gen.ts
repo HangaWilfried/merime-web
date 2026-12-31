@@ -312,6 +312,17 @@ export type AdminCatalogListResponseDto = {
     items: Array<AdminCatalogItemDto>;
 };
 
+export type AdminCreateMedicineDto = {
+    brandName: string;
+    dci: string;
+    dosage: string;
+    form: string;
+    laboratory: string;
+    packaging: string;
+    requiresPrescription: boolean;
+    force?: boolean;
+};
+
 export type AdminPharmacyDetailDto = {
     id: string;
     name: string;
@@ -841,6 +852,34 @@ export type AdminControllerListCatalogResponses = {
 };
 
 export type AdminControllerListCatalogResponse = AdminControllerListCatalogResponses[keyof AdminControllerListCatalogResponses];
+
+export type AdminControllerCreateCatalogMedicineData = {
+    body: AdminCreateMedicineDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/catalog';
+};
+
+export type AdminControllerCreateCatalogMedicineErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Doublon potentiel détecté
+     */
+    409: unknown;
+};
+
+export type AdminControllerCreateCatalogMedicineResponses = {
+    201: AdminCatalogItemDto;
+};
+
+export type AdminControllerCreateCatalogMedicineResponse = AdminControllerCreateCatalogMedicineResponses[keyof AdminControllerCreateCatalogMedicineResponses];
 
 export type AdminControllerGetAdminPharmacyDetailData = {
     body?: never;

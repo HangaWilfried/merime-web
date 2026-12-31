@@ -1,5 +1,6 @@
 import {
   adminControllerApprovePharmacy,
+  adminControllerCreateCatalogMedicine,
   adminControllerGetAdminPharmacyDetail,
   adminControllerGetDashboard,
   adminControllerGetPharmacyDossier,
@@ -12,9 +13,11 @@ import {
   adminControllerSuspendAdminPharmacy,
 } from '@/shared/api/generated/sdk.gen'
 import type {
+  AdminCatalogItemDto,
   AdminCatalogListResponseDto,
   AdminControllerListAdminPharmaciesData,
   AdminControllerListCatalogData,
+  AdminCreateMedicineDto,
   AdminDashboardDto,
   AdminPendingPharmaciesResponseDto,
   AdminPharmaciesListResponseDto,
@@ -49,10 +52,22 @@ export function adminPharmacyDetailQueryKey(id: string) {
 export type AdminFailure = 'unauthenticated' | 'forbidden' | 'not-found' | 'conflict' | 'unavailable'
 
 export class AdminError extends Error {
-  constructor(readonly reason: AdminFailure) {
+  constructor(
+    readonly reason: AdminFailure,
+    readonly duplicate?: AdminCatalogItemDto,
+  ) {
     super(reason)
     this.name = 'AdminError'
   }
+}
+
+function extractDuplicateMedicine(error: unknown): AdminCatalogItemDto | undefined {
+  if (!error || typeof error !== 'object') return undefined
+  const details = (error as { details?: unknown }).details
+  if (!details || typeof details !== 'object') return undefined
+  const duplicate = (details as { duplicate?: unknown }).duplicate
+  if (!duplicate || typeof duplicate !== 'object') return undefined
+  return duplicate as AdminCatalogItemDto
 }
 
 function mapAdminErrorStatus(status?: number): AdminFailure {
@@ -69,7 +84,10 @@ function unwrapAdminResult<T>(result: {
   response?: { status?: number }
 }): T {
   if (result.error !== undefined) {
-    throw new AdminError(mapAdminErrorStatus(result.response?.status))
+    throw new AdminError(
+      mapAdminErrorStatus(result.response?.status),
+      extractDuplicateMedicine(result.error),
+    )
   }
   if (!result.data) {
     throw new AdminError('unavailable')
@@ -95,6 +113,12 @@ export async function listAdminCatalog(
   query?: AdminCatalogFilterParams,
 ): Promise<AdminCatalogListResponseDto> {
   return unwrapAdminResult(await adminControllerListCatalog({ query }))
+}
+
+export async function createAdminCatalogMedicine(
+  payload: AdminCreateMedicineDto,
+): Promise<AdminCatalogItemDto> {
+  return unwrapAdminResult(await adminControllerCreateCatalogMedicine({ body: payload }))
 }
 
 export async function getAdminPharmacyDossier(id: string): Promise<AdminPharmacyDossierDto> {
