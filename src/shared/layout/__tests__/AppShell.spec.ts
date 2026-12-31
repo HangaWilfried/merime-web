@@ -99,6 +99,63 @@ describe('AppShell', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     expect(wrapper.get('button[aria-label="Activer le thème clair"]').attributes('aria-pressed')).toBe('true')
   })
+
+  it('fills only the active menu icon in both desktop sidebar and mobile bottom navigation', async () => {
+    const router = createTestRouter()
+    await router.push('/profil')
+    await router.isReady()
+
+    const wrapper = mount(AppShell, {
+      props: {
+        navItems: [
+          { id: 'home', label: 'Accueil', to: { name: 'home' }, icon: Home },
+          { id: 'profile', label: 'Profil', to: { name: 'profile' }, icon: User },
+        ],
+      },
+      global: {
+        plugins: [router, i18n],
+      },
+    })
+
+    const desktopIcons = wrapper.findAll('aside nav a svg')
+    const mobileIcons = wrapper.findAll('nav[aria-label="Navigation mobile"] a svg')
+
+    expect(desktopIcons).toHaveLength(2)
+    expect(desktopIcons[0]!.attributes('fill')).toBe('none')
+    expect(desktopIcons[1]!.attributes('fill')).toBe('currentColor')
+    expect(desktopIcons[1]!.classes()).toContain('fill-current')
+
+    expect(mobileIcons).toHaveLength(2)
+    expect(mobileIcons[0]!.attributes('fill')).toBe('none')
+    expect(mobileIcons[1]!.attributes('fill')).toBe('currentColor')
+    expect(mobileIcons[1]!.classes()).toContain('fill-current')
+  })
+
+  it('uses bold stroke instead of fill when activeStyle is stroke', async () => {
+    const router = createTestRouter()
+    await router.push('/')
+    await router.isReady()
+
+    const wrapper = mount(AppShell, {
+      props: {
+        navItems: [
+          { id: 'home', label: 'Accueil', to: { name: 'home' }, icon: Home, activeStyle: 'stroke' },
+          { id: 'profile', label: 'Profil', to: { name: 'profile' }, icon: User },
+        ],
+      },
+      global: {
+        plugins: [router, i18n],
+      },
+    })
+
+    const desktopIcons = wrapper.findAll('aside nav a svg')
+    const mobileIcons = wrapper.findAll('nav[aria-label="Navigation mobile"] a svg')
+
+    expect(desktopIcons[0]!.attributes('fill')).toBe('none')
+    expect(desktopIcons[0]!.attributes('stroke-width')).toBe('2.6')
+    expect(mobileIcons[0]!.attributes('fill')).toBe('none')
+    expect(mobileIcons[0]!.attributes('stroke-width')).toBe('2.6')
+  })
 })
 
 describe('Button', () => {

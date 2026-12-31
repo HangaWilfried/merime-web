@@ -13,6 +13,8 @@ export interface AppNavItem {
   label: string
   to: string | { name: string }
   icon?: Component
+  activeIcon?: Component
+  activeStyle?: 'fill' | 'stroke'
   activeNames?: string[]
 }
 
@@ -24,6 +26,7 @@ export interface AppHeaderUser {
 interface Props {
   title?: string
   navItems?: AppNavItem[]
+  hideMobileNav?: boolean
   user?: AppHeaderUser | null
   notificationsTo?: string | { name: string }
   profileTo?: string | { name: string }
@@ -34,6 +37,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   title: '',
   navItems: () => [],
+  hideMobileNav: false,
   user: null,
   notificationsTo: () => ({ name: 'session-preparation' }),
   profileTo: () => ({ name: 'profile' }),
@@ -66,6 +70,18 @@ function isActive(item: AppNavItem): boolean {
   }
   return route.name === item.to.name
 }
+
+function navIcon(item: AppNavItem): Component | undefined {
+  return isActive(item) && item.activeIcon ? item.activeIcon : item.icon
+}
+
+function isIconFilled(item: AppNavItem): boolean {
+  return isActive(item) && (item.activeStyle ?? 'fill') === 'fill'
+}
+
+function navIconStrokeWidth(item: AppNavItem): number {
+  return isActive(item) && item.activeStyle === 'stroke' ? 2.6 : 2
+}
 </script>
 
 <template>
@@ -91,6 +107,7 @@ function isActive(item: AppNavItem): boolean {
           v-for="item in props.navItems"
           :key="item.id"
           :to="item.to"
+          :aria-current="isActive(item) ? 'page' : undefined"
           :class="
             cn(
               'flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm font-medium transition-colors',
@@ -100,7 +117,14 @@ function isActive(item: AppNavItem): boolean {
             )
           "
         >
-          <component :is="item.icon" v-if="item.icon" class="size-4 shrink-0" aria-hidden="true" />
+          <component
+            :is="navIcon(item)"
+            v-if="navIcon(item)"
+            :fill="isIconFilled(item) ? 'currentColor' : 'none'"
+            :stroke-width="navIconStrokeWidth(item)"
+            :class="cn('size-4 shrink-0', isIconFilled(item) && 'fill-current')"
+            aria-hidden="true"
+          />
           <span>{{ item.label }}</span>
         </RouterLink>
       </nav>
@@ -115,7 +139,7 @@ function isActive(item: AppNavItem): boolean {
       <header
         :class="
           cn(
-            'sticky top-0 z-30 min-h-14 items-center justify-between gap-4 px-4 py-2 lg:flex lg:min-h-16 lg:bg-card lg:px-10 lg:py-3.5 lg:shadow-xs',
+            'sticky top-0 z-30 min-h-14 items-center justify-between gap-4 bg-background px-4 py-2 lg:flex lg:min-h-16 lg:bg-card lg:px-10 lg:py-3.5 lg:shadow-xs',
             props.title || $slots.header || $slots['header-actions'] ? 'flex' : 'hidden',
           )
         "
@@ -179,14 +203,21 @@ function isActive(item: AppNavItem): boolean {
         </div>
       </header>
 
-      <main class="mx-auto w-full max-w-[1040px] flex-1 px-4 py-4 pb-24 lg:px-10 lg:py-8 lg:pb-10">
+      <main
+        :class="
+          cn(
+            'mx-auto flex w-full max-w-[1040px] flex-1 flex-col px-4 py-4 lg:px-10 lg:py-8 lg:pb-10',
+            props.hideMobileNav ? 'pb-6' : 'pb-24',
+          )
+        "
+      >
         <slot />
       </main>
     </div>
 
     <!-- Mobile Bottom Navigation (Stitch 390px M3 pattern) -->
     <nav
-      v-if="props.navItems.length > 0"
+      v-if="props.navItems.length > 0 && !props.hideMobileNav"
       :aria-label="t('shared.navigation.mobile')"
       class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 gap-1 border-t border-border bg-card px-1 py-1 lg:hidden"
     >
@@ -207,7 +238,14 @@ function isActive(item: AppNavItem): boolean {
             )
           "
         >
-          <component :is="item.icon" v-if="item.icon" class="size-[22px] shrink-0" aria-hidden="true" />
+          <component
+            :is="navIcon(item)"
+            v-if="navIcon(item)"
+            :fill="isIconFilled(item) ? 'currentColor' : 'none'"
+            :stroke-width="navIconStrokeWidth(item)"
+            :class="cn('size-[22px] shrink-0', isIconFilled(item) && 'fill-current')"
+            aria-hidden="true"
+          />
         </span>
         <span :class="cn('truncate', isActive(item) ? 'text-foreground' : 'text-muted-foreground')">
           {{ item.label }}

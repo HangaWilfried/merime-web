@@ -1,9 +1,10 @@
-import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '@/i18n'
 import type { AuthControllerGetSessionResponse } from '@/shared/api/generated/types.gen'
+import { clearPostAuthRedirect, setPostAuthRedirect } from '../lib/post-auth-redirect'
 import SessionPreparationPage from './SessionPreparationPage.vue'
 
 const getSessionMock = vi.hoisted(() => vi.fn<() => Promise<AuthControllerGetSessionResponse>>())
@@ -28,6 +29,12 @@ async function mountSessionPreparationPage() {
       },
       { path: '/connexion', name: 'login', component: { template: '<div>Connexion</div>' } },
       { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
+      { path: '/admin', name: 'admin-dashboard', component: { template: '<div>Admin</div>' } },
+      {
+        path: '/pharmacie/enregistrer',
+        name: 'pharmacy-register',
+        component: { template: '<div>Pharmacie</div>' },
+      },
     ],
   })
   await router.push('/session/preparation')
@@ -54,7 +61,11 @@ async function mountSessionPreparationPage() {
 }
 
 describe('SessionPreparationPage', () => {
-  it('renders the Stitch loading progress and preparation steps while fetching session', async () => {
+  beforeEach(() => {
+    clearPostAuthRedirect()
+  })
+
+  it('renders the Stitch brand, M3 progressbar, and preparation steps while loading', async () => {
     let resolveSession: (value: AuthControllerGetSessionResponse) => void = () => undefined
     getSessionMock.mockImplementation(
       () =>
@@ -64,8 +75,10 @@ describe('SessionPreparationPage', () => {
     )
     const { wrapper } = await mountSessionPreparationPage()
 
+    expect(wrapper.find('[aria-label="Merime"]').exists()).toBe(true)
     expect(wrapper.find('[role="progressbar"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('Préparation de votre session')
+    expect(wrapper.text()).toContain('Un instant, nous configurons votre espace.')
     expect(wrapper.text()).toContain('Compte vérifié')
     expect(wrapper.text()).toContain('Chargement des réservations')
     expect(wrapper.text()).toContain('Synchronisation des préférences')
@@ -79,34 +92,48 @@ describe('SessionPreparationPage', () => {
     await flushPromises()
   })
 
-  it('loads user info and identifies a regular user workspace', async () => {
+  it('automatically redirects a regular user to profile when no route is cached', async () => {
     getSessionMock.mockResolvedValue({
       id: '00000000-0000-4000-8000-000000000001',
       name: 'Patient Merime',
       phone: '+237689001234',
       platformRole: 'USER',
     })
-    const { wrapper } = await mountSessionPreparationPage()
+    const { router } = await mountSessionPreparationPage()
 
-    await flushPromises()
-
-    expect(getSessionMock).toHaveBeenCalledOnce()
-    expect(wrapper.text()).toContain('Espace utilisateur')
-    expect(wrapper.text()).toContain('Bienvenue, Patient Merime.')
+    await vi.waitFor(() => {
+      expect(router.currentRoute.value.name).toBe('profile')
+    })
   })
 
-  it('identifies an administrator workspace', async () => {
+  it('automatically redirects an administrator to admin-dashboard when no route is cached', async () => {
     getSessionMock.mockResolvedValue({
-      id: '00000000-0000-4000-8000-000000000001',
+      id: '00000000-0000-4000-8000-000000000002',
       name: 'Administrateur Merime',
       phone: '+237000000003',
       platformRole: 'ADMIN',
     })
-    const { wrapper } = await mountSessionPreparationPage()
+    const { router } = await mountSessionPreparationPage()
 
-    await flushPromises()
+    await vi.waitFor(() => {
+      expect(router.currentRoute.value.name).toBe('admin-dashboard')
+    })
+  })
 
-    expect(wrapper.text()).toContain('Espace administration')
+  it('automatically redirects to the cached route and clears it after session setup', async () => {
+    setPostAuthRedirect('/pharmacie/enregistrer')
+    getSessionMock.mockResolvedValue({
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'Patient Merime',
+      phone: '+237689001234',
+      platformRole: 'USER',
+    })
+    const { router } = await mountSessionPreparationPage()
+
+    await vi.waitFor(() => {
+      expect(router.currentRoute.value.fullPath).toBe('/pharmacie/enregistrer')
+    })
+    expect(window.sessionStorage.getItem('merime:post-auth-redirect')).toBeNull()
   })
 
   it('shows the Stitch error card and retries on click when unavailable', async () => {
@@ -117,15 +144,16 @@ describe('SessionPreparationPage', () => {
       phone: '+237689001234',
       platformRole: 'USER',
     })
-    const { wrapper } = await mountSessionPreparationPage()
+    const { wrapper, router } = await mountSessionPreparationPage()
 
     await flushPromises()
 
     expect(wrapper.text()).toContain('Connexion impossible')
     await wrapper.find('button').trigger('click')
-    await flushPromises()
 
-    expect(wrapper.text()).toContain('Espace utilisateur')
+    await vi.waitFor(() => {
+      expect(router.currentRoute.value.name).toBe('profile')
+    })
   })
 
   it('returns to login when the session is unauthenticated', async () => {

@@ -12,6 +12,7 @@ export function useProfileNavItems(): ComputedRef<AppNavItem[]> {
       label: t('profile.nav.explore'),
       to: { name: 'session-preparation' },
       icon: Compass,
+      activeStyle: 'stroke',
     },
     {
       id: 'on-duty',
