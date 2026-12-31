@@ -445,6 +445,79 @@
         ]
       }
     },
+    "/api/v1/admin/pharmacies": {
+      "get": {
+        "operationId": "AdminController_listAdminPharmacies",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Akwa",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "SUSPENDED"
+              ]
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Douala",
+              "type": "string"
+            }
+          },
+          {
+            "name": "neighborhood",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Akwa",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmaciesListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Lister et filtrer les pharmacies du système",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/pharmacies/{id}": {
       "get": {
         "operationId": "AdminController_getPharmacyDossier",
@@ -1378,6 +1451,48 @@
         "required": [
           "total",
           "items"
+        ]
+      },
+      "AdminPharmaciesListResponseDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 12
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPendingPharmacyListItemDto"
+            }
+          },
+          "cities": {
+            "example": [
+              "Douala",
+              "Yaoundé"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "neighborhoods": {
+            "example": [
+              "Akwa",
+              "Bonapriso",
+              "Deïdo"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items",
+          "cities",
+          "neighborhoods"
         ]
       },
       "AdminPharmacyDocumentDto": {

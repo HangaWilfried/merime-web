@@ -247,6 +247,13 @@ export type AdminPendingPharmaciesResponseDto = {
     items: Array<AdminPendingPharmacyListItemDto>;
 };
 
+export type AdminPharmaciesListResponseDto = {
+    total: number;
+    items: Array<AdminPendingPharmacyListItemDto>;
+    cities: Array<string>;
+    neighborhoods: Array<string>;
+};
+
 export type AdminPharmacyDocumentDto = {
     id: string;
     type: 'EXERCISE_AUTHORIZATION' | 'ONPC_ATTESTATION' | 'PROFESSIONAL_INSURANCE' | 'ONPC_RECEIPT' | 'OPENING_CONFORMITY' | 'RCCM_NIU';
@@ -604,6 +611,35 @@ export type AdminControllerListPendingPharmaciesResponses = {
 };
 
 export type AdminControllerListPendingPharmaciesResponse = AdminControllerListPendingPharmaciesResponses[keyof AdminControllerListPendingPharmaciesResponses];
+
+export type AdminControllerListAdminPharmaciesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        search?: string;
+        status?: 'ACTIVE' | 'SUSPENDED';
+        city?: string;
+        neighborhood?: string;
+    };
+    url: '/api/v1/admin/pharmacies';
+};
+
+export type AdminControllerListAdminPharmaciesErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+};
+
+export type AdminControllerListAdminPharmaciesResponses = {
+    200: AdminPharmaciesListResponseDto;
+};
+
+export type AdminControllerListAdminPharmaciesResponse = AdminControllerListAdminPharmaciesResponses[keyof AdminControllerListAdminPharmaciesResponses];
 
 export type AdminControllerGetPharmacyDossierData = {
     body?: never;

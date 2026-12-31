@@ -75,6 +75,11 @@ async function mountAdminDashboardPage() {
         name: 'admin-pharmacy-dossier',
         component: { template: '<div>Dossier</div>' },
       },
+      {
+        path: '/admin/pharmacies',
+        name: 'admin-pharmacies',
+        component: { template: '<div>Pharmacies</div>' },
+      },
       { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
       {
         path: '/session/preparation',

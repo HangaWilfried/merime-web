@@ -92,6 +92,11 @@ async function mountDossierPage() {
         name: 'admin-pharmacy-dossier',
         component: AdminPharmacyDossierPage,
       },
+      {
+        path: '/admin/pharmacies',
+        name: 'admin-pharmacies',
+        component: { template: '<div>Pharmacies</div>' },
+      },
       { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
       {
         path: '/session/preparation',
@@ -218,6 +223,22 @@ describe('AdminPharmacyDossierPage', () => {
     await vi.waitFor(() => {
       expect(router.currentRoute.value.name).toBe('admin-pending-pharmacies')
     })
+  })
+
+  it('returns to the previous admin page when clicking back', async () => {
+    getSessionMock.mockResolvedValue({
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'Administrateur Merime',
+      phone: '+237000000003',
+      platformRole: 'ADMIN',
+    })
+    getDossierMock.mockResolvedValue({ ...sampleDossier, status: 'ACTIVE' })
+
+    const { wrapper, router } = await mountDossierPage()
+    await wrapper.get('button[aria-label="Retour"]').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('admin-pharmacies')
   })
 
   it('redirects non-ADMIN users to profile', async () => {
