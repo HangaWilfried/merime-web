@@ -77,6 +77,11 @@ async function mountEditPage(id = sampleMedicine.id) {
       },
       {
         path: '/admin/catalogue/:id',
+        name: 'admin-catalog-detail',
+        component: { template: '<div>Détail</div>' },
+      },
+      {
+        path: '/admin/catalogue/:id/modifier',
         name: 'admin-catalog-edit',
         component: AdminCatalogEditPage,
       },
@@ -89,7 +94,7 @@ async function mountEditPage(id = sampleMedicine.id) {
       { path: '/connexion', name: 'login', component: { template: '<div>Connexion</div>' } },
     ],
   })
-  await router.push(`/admin/catalogue/${id}`)
+  await router.push(`/admin/catalogue/${id}/modifier`)
   await router.isReady()
 
   const wrapper = mount(AdminCatalogEditPage, {

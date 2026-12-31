@@ -277,8 +277,8 @@ const onSubmit = handleSubmit((values) => {
       </div>
       <div v-else class="flex min-w-0 items-center gap-2">
         <RouterLink
-          :to="{ name: 'admin-catalog' }"
-          :aria-label="t('admin.catalogCreate.back')"
+          :to="{ name: 'admin-catalog-detail', params: { id: medicineId } }"
+          :aria-label="t('admin.catalogDetail.back')"
           class="-ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
         >
           <ArrowLeft class="size-5" aria-hidden="true" />
@@ -586,7 +586,7 @@ const onSubmit = handleSubmit((values) => {
         class="sticky bottom-0 z-20 -mx-4 mt-auto grid grid-cols-2 gap-3 border-t border-border bg-background/95 px-4 py-3 lg:static lg:mx-0 lg:mt-4 lg:border-t-0 lg:bg-transparent lg:px-0 lg:py-0"
       >
         <RouterLink
-          :to="{ name: 'admin-catalog' }"
+          :to="{ name: 'admin-catalog-detail', params: { id: medicineId } }"
           :class="
             cn(
               buttonVariants({ variant: 'secondary' }),
@@ -655,7 +655,7 @@ const onSubmit = handleSubmit((values) => {
           <RouterLink
             :to="
               duplicateMedicine
-                ? { name: 'admin-catalog-edit', params: { id: duplicateMedicine.id } }
+                ? { name: 'admin-catalog-detail', params: { id: duplicateMedicine.id } }
                 : { name: 'admin-catalog' }
             "
             :class="

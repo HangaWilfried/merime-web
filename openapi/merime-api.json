@@ -928,6 +928,96 @@
         ]
       }
     },
+    "/api/v1/admin/catalog/{id}/archive": {
+      "post": {
+        "operationId": "AdminController_archiveCatalogMedicine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCatalogItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Médicament introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Archiver un médicament du catalogue central",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/{id}/reactivate": {
+      "post": {
+        "operationId": "AdminController_reactivateCatalogMedicine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCatalogItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Médicament introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Réactiver un médicament archivé du catalogue central",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/pharmacies/{id}/detail": {
       "get": {
         "operationId": "AdminController_getAdminPharmacyDetail",

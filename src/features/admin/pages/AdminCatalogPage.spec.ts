@@ -94,6 +94,11 @@ async function mountCatalogPage() {
       },
       {
         path: '/admin/catalogue/:id',
+        name: 'admin-catalog-detail',
+        component: { template: '<div>Détail</div>' },
+      },
+      {
+        path: '/admin/catalogue/:id/modifier',
         name: 'admin-catalog-edit',
         component: { template: '<div>Modifier</div>' },
       },

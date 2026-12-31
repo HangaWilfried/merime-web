@@ -1,5 +1,6 @@
 import {
   adminControllerApprovePharmacy,
+  adminControllerArchiveCatalogMedicine,
   adminControllerCreateCatalogMedicine,
   adminControllerGetAdminPharmacyDetail,
   adminControllerGetCatalogMedicine,
@@ -9,6 +10,7 @@ import {
   adminControllerListCatalog,
   adminControllerListPendingPharmacies,
   adminControllerReactivateAdminPharmacy,
+  adminControllerReactivateCatalogMedicine,
   adminControllerRejectPharmacy,
   adminControllerRequestPharmacyPhoto,
   adminControllerSuspendAdminPharmacy,
@@ -136,6 +138,14 @@ export async function updateAdminCatalogMedicine(
   payload: AdminUpdateMedicineDto,
 ): Promise<AdminCatalogItemDto> {
   return unwrapAdminResult(await adminControllerUpdateCatalogMedicine({ path: { id }, body: payload }))
+}
+
+export async function archiveAdminCatalogMedicine(id: string): Promise<AdminCatalogItemDto> {
+  return unwrapAdminResult(await adminControllerArchiveCatalogMedicine({ path: { id } }))
+}
+
+export async function reactivateAdminCatalogMedicine(id: string): Promise<AdminCatalogItemDto> {
+  return unwrapAdminResult(await adminControllerReactivateCatalogMedicine({ path: { id } }))
 }
 
 export async function getAdminPharmacyDossier(id: string): Promise<AdminPharmacyDossierDto> {

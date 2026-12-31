@@ -193,7 +193,7 @@ async function retryList(): Promise<void> {
           <RouterLink
             v-for="item in catalogData.items"
             :key="item.id"
-            :to="{ name: 'admin-catalog-edit', params: { id: item.id } }"
+            :to="{ name: 'admin-catalog-detail', params: { id: item.id } }"
             class="block rounded-2xl focus-visible:outline-2 focus-visible:outline-primary"
           >
             <Card class="flex flex-col gap-1.5 rounded-2xl p-4 transition-colors hover:border-primary">

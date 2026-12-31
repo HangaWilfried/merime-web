@@ -957,6 +957,66 @@ export type AdminControllerUpdateCatalogMedicineResponses = {
 
 export type AdminControllerUpdateCatalogMedicineResponse = AdminControllerUpdateCatalogMedicineResponses[keyof AdminControllerUpdateCatalogMedicineResponses];
 
+export type AdminControllerArchiveCatalogMedicineData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/catalog/{id}/archive';
+};
+
+export type AdminControllerArchiveCatalogMedicineErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Médicament introuvable
+     */
+    404: unknown;
+};
+
+export type AdminControllerArchiveCatalogMedicineResponses = {
+    200: AdminCatalogItemDto;
+};
+
+export type AdminControllerArchiveCatalogMedicineResponse = AdminControllerArchiveCatalogMedicineResponses[keyof AdminControllerArchiveCatalogMedicineResponses];
+
+export type AdminControllerReactivateCatalogMedicineData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/catalog/{id}/reactivate';
+};
+
+export type AdminControllerReactivateCatalogMedicineErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Médicament introuvable
+     */
+    404: unknown;
+};
+
+export type AdminControllerReactivateCatalogMedicineResponses = {
+    200: AdminCatalogItemDto;
+};
+
+export type AdminControllerReactivateCatalogMedicineResponse = AdminControllerReactivateCatalogMedicineResponses[keyof AdminControllerReactivateCatalogMedicineResponses];
+
 export type AdminControllerGetAdminPharmacyDetailData = {
     body?: never;
     path: {
