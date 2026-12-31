@@ -88,6 +88,16 @@ async function mountAdminPharmaciesPage() {
         name: 'admin-pharmacies',
         component: AdminPharmaciesPage,
       },
+      {
+        path: '/admin/pharmacies/:id',
+        name: 'admin-pharmacy-detail',
+        component: { template: '<div>Detail</div>' },
+      },
+      {
+        path: '/admin/catalogue',
+        name: 'admin-catalog',
+        component: { template: '<div>Catalogue</div>' },
+      },
       { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
       {
         path: '/session/preparation',

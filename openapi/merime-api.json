@@ -726,6 +726,448 @@
           "Admin"
         ]
       }
+    },
+    "/api/v1/admin/catalog": {
+      "get": {
+        "operationId": "AdminController_listCatalog",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Amoxicilline",
+              "type": "string"
+            }
+          },
+          {
+            "name": "prescription",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "rx",
+                "otc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCatalogListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Lister et filtrer les médicaments du catalogue central",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createCatalogMedicine",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreateMedicineDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCatalogItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "409": {
+            "description": "Doublon potentiel détecté"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Ajouter un médicament au catalogue central",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/{id}": {
+      "get": {
+        "operationId": "AdminController_getCatalogMedicine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCatalogItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Médicament introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Consulter le détail d'un médicament du catalogue",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminController_updateCatalogMedicine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUpdateMedicineDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCatalogItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Médicament introuvable"
+          },
+          "409": {
+            "description": "Doublon potentiel détecté"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Modifier un médicament du catalogue central",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/{id}/archive": {
+      "post": {
+        "operationId": "AdminController_archiveCatalogMedicine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCatalogItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Médicament introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Archiver un médicament du catalogue central",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/{id}/reactivate": {
+      "post": {
+        "operationId": "AdminController_reactivateCatalogMedicine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCatalogItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Médicament introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Réactiver un médicament archivé du catalogue central",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacies/{id}/detail": {
+      "get": {
+        "operationId": "AdminController_getAdminPharmacyDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmacyDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Pharmacie introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Consulter la fiche d'une pharmacie du système",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacies/{id}/suspend": {
+      "post": {
+        "operationId": "AdminController_suspendAdminPharmacy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSuspendPharmacyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmacyStatusResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Pharmacie introuvable"
+          },
+          "409": {
+            "description": "Transition de statut invalide"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Suspendre une pharmacie active",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacies/{id}/reactivate": {
+      "post": {
+        "operationId": "AdminController_reactivateAdminPharmacy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmacyStatusResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Pharmacie introuvable"
+          },
+          "409": {
+            "description": "Transition de statut invalide"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Réactiver une pharmacie suspendue",
+        "tags": [
+          "Admin"
+        ]
+      }
     }
   },
   "info": {
@@ -1688,6 +2130,303 @@
               "OTHER"
             ],
             "example": "DUPLICATE_PHARMACY"
+          },
+          "customReason": {
+            "type": "string",
+            "example": "Précision complémentaire"
+          }
+        },
+        "required": [
+          "reasonCode"
+        ]
+      },
+      "AdminCatalogItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "brandName": {
+            "type": "string",
+            "example": "Clamoxyl"
+          },
+          "dci": {
+            "type": "string",
+            "example": "Amoxicilline"
+          },
+          "dosage": {
+            "type": "string",
+            "example": "500 mg"
+          },
+          "form": {
+            "type": "string",
+            "example": "Gélule"
+          },
+          "laboratory": {
+            "type": "string",
+            "example": "GSK"
+          },
+          "packaging": {
+            "type": "string",
+            "example": "Boîte de 12"
+          },
+          "requiresPrescription": {
+            "type": "boolean",
+            "example": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "brandName",
+          "dci",
+          "dosage",
+          "form",
+          "laboratory",
+          "packaging",
+          "requiresPrescription",
+          "isActive",
+          "createdAt"
+        ]
+      },
+      "AdminCatalogListResponseDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 12
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminCatalogItemDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ]
+      },
+      "AdminCreateMedicineDto": {
+        "type": "object",
+        "properties": {
+          "brandName": {
+            "type": "string",
+            "example": "Clamoxyl"
+          },
+          "dci": {
+            "type": "string",
+            "example": "Amoxicilline"
+          },
+          "dosage": {
+            "type": "string",
+            "example": "500 mg"
+          },
+          "form": {
+            "type": "string",
+            "example": "Gélule"
+          },
+          "laboratory": {
+            "type": "string",
+            "example": "GSK"
+          },
+          "packaging": {
+            "type": "string",
+            "example": "Boîte de 12"
+          },
+          "requiresPrescription": {
+            "type": "boolean",
+            "example": true
+          },
+          "force": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "brandName",
+          "dci",
+          "dosage",
+          "form",
+          "laboratory",
+          "packaging",
+          "requiresPrescription"
+        ]
+      },
+      "AdminUpdateMedicineDto": {
+        "type": "object",
+        "properties": {
+          "brandName": {
+            "type": "string",
+            "example": "Clamoxyl"
+          },
+          "dci": {
+            "type": "string",
+            "example": "Amoxicilline"
+          },
+          "dosage": {
+            "type": "string",
+            "example": "500 mg"
+          },
+          "form": {
+            "type": "string",
+            "example": "Gélule"
+          },
+          "laboratory": {
+            "type": "string",
+            "example": "GSK"
+          },
+          "packaging": {
+            "type": "string",
+            "example": "Boîte de 12"
+          },
+          "requiresPrescription": {
+            "type": "boolean",
+            "example": true
+          },
+          "force": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "brandName",
+          "dci",
+          "dosage",
+          "form",
+          "laboratory",
+          "packaging",
+          "requiresPrescription"
+        ]
+      },
+      "AdminPharmacyDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Pharmacie d'Akwa"
+          },
+          "city": {
+            "type": "string",
+            "example": "Douala"
+          },
+          "neighborhood": {
+            "type": "string",
+            "example": "Akwa"
+          },
+          "landmark": {
+            "type": "string",
+            "example": "Rue Joss"
+          },
+          "counterPhone": {
+            "type": "string",
+            "example": "+237699112233"
+          },
+          "pharmacistName": {
+            "type": "string",
+            "example": "Dr. Jean-Paul Mbarga"
+          },
+          "onpcNumber": {
+            "type": "string",
+            "example": "ONPC-DLA-0412"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_VERIFICATION",
+              "ACTION_REQUIRED",
+              "ACTIVE",
+              "REJECTED",
+              "SUSPENDED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "productsCount": {
+            "type": "number",
+            "example": 0
+          },
+          "reservations30d": {
+            "type": "number",
+            "example": 0
+          },
+          "membersCount": {
+            "type": "number",
+            "example": 1
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "suspendedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "suspensionReasonCode": {
+            "type": "string",
+            "enum": [
+              "EXPIRED_LICENSE",
+              "NON_COMPLIANT_STOCK",
+              "REPEATED_COMPLAINTS",
+              "OTHER"
+            ],
+            "nullable": true,
+            "example": null
+          },
+          "suspensionCustomReason": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "neighborhood",
+          "landmark",
+          "counterPhone",
+          "pharmacistName",
+          "onpcNumber",
+          "status",
+          "createdAt",
+          "productsCount",
+          "reservations30d",
+          "membersCount",
+          "verifiedAt",
+          "suspendedAt",
+          "suspensionCustomReason"
+        ]
+      },
+      "AdminSuspendPharmacyDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "EXPIRED_LICENSE",
+              "NON_COMPLIANT_STOCK",
+              "REPEATED_COMPLAINTS",
+              "OTHER"
+            ],
+            "example": "EXPIRED_LICENSE"
           },
           "customReason": {
             "type": "string",

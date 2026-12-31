@@ -248,7 +248,7 @@ async function retryList(): Promise<void> {
             <RouterLink
               v-for="item in pharmaciesData.items"
               :key="item.id"
-              :to="{ name: 'admin-pharmacy-dossier', params: { id: item.id } }"
+              :to="{ name: 'admin-pharmacy-detail', params: { id: item.id } }"
               class="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
             >
               <div class="flex min-w-0 flex-1 flex-col gap-1">
