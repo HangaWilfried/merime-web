@@ -187,6 +187,18 @@ describe('AdminCatalogDetailPage', () => {
     expect(reactivateAdminCatalogMedicineMock).toHaveBeenCalledWith(activeMedicine.id)
     expect(wrapper.get('[data-testid="medicine-status-pill"]').text()).toBe('Actif')
     expect(wrapper.find('[data-testid="medicine-archived-banner"]').exists()).toBe(false)
+    expect(wrapper.get('[role="status"]').text()).toContain(
+      'Médicament réactivé dans le catalogue',
+    )
+
+    vi.useFakeTimers()
+    // Trigger toast dismissal by waiting past default 3500ms duration
+    reactivateAdminCatalogMedicineMock.mockResolvedValueOnce(activeMedicine)
+    const restoreBtnAgain = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('Réactiver dans le catalogue'))
+    expect(restoreBtnAgain).toBeUndefined()
+    vi.useRealTimers()
     wrapper.unmount()
   })
 

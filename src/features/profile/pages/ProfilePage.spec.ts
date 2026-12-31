@@ -151,4 +151,21 @@ describe('ProfilePage', () => {
 
     expect(logoutMock).toHaveBeenCalledOnce()
   })
+
+  it('hides the current session card for ADMIN users', async () => {
+    const wrapper = await mountProfilePage({
+      id: '00000000-0000-4000-8000-000000000002',
+      name: 'Admin Merime',
+      phone: '+237689009999',
+      platformRole: 'ADMIN',
+      email: 'admin@example.com',
+      city: 'Douala',
+      neighborhood: null,
+      avatarUrl: null,
+      pharmacies: [],
+    })
+
+    expect(wrapper.text()).toContain('Admin Merime')
+    expect(wrapper.find('[aria-label="Session en cours"]').exists()).toBe(false)
+  })
 })

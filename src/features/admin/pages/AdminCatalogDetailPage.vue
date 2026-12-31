@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Archive, ArchiveRestore, ArrowLeft, CheckCircle2, Pencil } from '@lucide/vue'
+import { Archive, ArchiveRestore, ArrowLeft, Pencil } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -18,6 +18,7 @@ import {
   Button,
   buttonVariants,
   Card,
+  StatusToast,
 } from '@/shared/ui'
 import { useAdminNavItems } from '../lib/admin-nav'
 import {
@@ -206,14 +207,7 @@ const reactivateMutation = useMutation({
 
       <template v-else>
         <!-- Toast feedback -->
-        <div
-          v-if="toastMessage"
-          role="status"
-          class="inline-flex items-center gap-2 rounded-2xl bg-[#D8F3E5] px-4 py-2.5 text-sm font-semibold text-[#0A3622]"
-        >
-          <CheckCircle2 class="size-4 shrink-0" aria-hidden="true" />
-          <span>{{ toastMessage }}</span>
-        </div>
+        <StatusToast v-model="toastMessage" />
 
         <div
           v-if="actionError"

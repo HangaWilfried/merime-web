@@ -221,8 +221,9 @@ function signOut(): void {
           </RouterLink>
         </Card>
 
-        <!-- 2. Carte Session en cours (mobile #2, desktop droite #1) -->
+        <!-- 2. Carte Session en cours (mobile #2, desktop droite #1, masquée pour un admin) -->
         <Card
+          v-if="profile.platformRole !== 'ADMIN'"
           role="region"
           :aria-label="t('profile.sessionCard.title')"
           class="flex flex-col gap-2 p-4 lg:col-start-2 lg:row-start-1 lg:gap-3 lg:p-5"
