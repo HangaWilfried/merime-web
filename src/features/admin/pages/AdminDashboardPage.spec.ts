@@ -87,6 +87,11 @@ async function mountAdminDashboardPage() {
       },
       { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
       {
+        path: '/admin/profil',
+        name: 'admin-profile',
+        component: { template: '<div>Admin Profil</div>' },
+      },
+      {
         path: '/session/preparation',
         name: 'session-preparation',
         component: { template: '<div>Session</div>' },

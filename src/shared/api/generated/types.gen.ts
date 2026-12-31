@@ -304,6 +304,7 @@ export type AdminCatalogItemDto = {
     laboratory: string;
     packaging: string;
     requiresPrescription: boolean;
+    isActive: boolean;
     createdAt: string;
 };
 
@@ -313,6 +314,17 @@ export type AdminCatalogListResponseDto = {
 };
 
 export type AdminCreateMedicineDto = {
+    brandName: string;
+    dci: string;
+    dosage: string;
+    form: string;
+    laboratory: string;
+    packaging: string;
+    requiresPrescription: boolean;
+    force?: boolean;
+};
+
+export type AdminUpdateMedicineDto = {
     brandName: string;
     dci: string;
     dosage: string;
@@ -880,6 +892,130 @@ export type AdminControllerCreateCatalogMedicineResponses = {
 };
 
 export type AdminControllerCreateCatalogMedicineResponse = AdminControllerCreateCatalogMedicineResponses[keyof AdminControllerCreateCatalogMedicineResponses];
+
+export type AdminControllerGetCatalogMedicineData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/catalog/{id}';
+};
+
+export type AdminControllerGetCatalogMedicineErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Médicament introuvable
+     */
+    404: unknown;
+};
+
+export type AdminControllerGetCatalogMedicineResponses = {
+    200: AdminCatalogItemDto;
+};
+
+export type AdminControllerGetCatalogMedicineResponse = AdminControllerGetCatalogMedicineResponses[keyof AdminControllerGetCatalogMedicineResponses];
+
+export type AdminControllerUpdateCatalogMedicineData = {
+    body: AdminUpdateMedicineDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/catalog/{id}';
+};
+
+export type AdminControllerUpdateCatalogMedicineErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Médicament introuvable
+     */
+    404: unknown;
+    /**
+     * Doublon potentiel détecté
+     */
+    409: unknown;
+};
+
+export type AdminControllerUpdateCatalogMedicineResponses = {
+    200: AdminCatalogItemDto;
+};
+
+export type AdminControllerUpdateCatalogMedicineResponse = AdminControllerUpdateCatalogMedicineResponses[keyof AdminControllerUpdateCatalogMedicineResponses];
+
+export type AdminControllerArchiveCatalogMedicineData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/catalog/{id}/archive';
+};
+
+export type AdminControllerArchiveCatalogMedicineErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Médicament introuvable
+     */
+    404: unknown;
+};
+
+export type AdminControllerArchiveCatalogMedicineResponses = {
+    200: AdminCatalogItemDto;
+};
+
+export type AdminControllerArchiveCatalogMedicineResponse = AdminControllerArchiveCatalogMedicineResponses[keyof AdminControllerArchiveCatalogMedicineResponses];
+
+export type AdminControllerReactivateCatalogMedicineData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/catalog/{id}/reactivate';
+};
+
+export type AdminControllerReactivateCatalogMedicineErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Médicament introuvable
+     */
+    404: unknown;
+};
+
+export type AdminControllerReactivateCatalogMedicineResponses = {
+    200: AdminCatalogItemDto;
+};
+
+export type AdminControllerReactivateCatalogMedicineResponse = AdminControllerReactivateCatalogMedicineResponses[keyof AdminControllerReactivateCatalogMedicineResponses];
 
 export type AdminControllerGetAdminPharmacyDetailData = {
     body?: never;
