@@ -49,6 +49,7 @@ const sampleCatalog: AdminCatalogListResponseDto = {
       laboratory: 'GSK',
       packaging: 'Boîte de 12',
       requiresPrescription: true,
+      isActive: true,
       createdAt: '2026-12-30T20:00:00.000Z',
     },
     {
@@ -60,6 +61,7 @@ const sampleCatalog: AdminCatalogListResponseDto = {
       laboratory: 'Sanofi',
       packaging: 'Boîte de 8',
       requiresPrescription: false,
+      isActive: true,
       createdAt: '2026-12-30T19:00:00.000Z',
     },
   ],
@@ -89,6 +91,11 @@ async function mountCatalogPage() {
         path: '/admin/catalogue/ajouter',
         name: 'admin-catalog-create',
         component: { template: '<div>Ajouter</div>' },
+      },
+      {
+        path: '/admin/catalogue/:id',
+        name: 'admin-catalog-edit',
+        component: { template: '<div>Modifier</div>' },
       },
       { path: '/profil', name: 'profile', component: { template: '<div>Profil</div>' } },
       {

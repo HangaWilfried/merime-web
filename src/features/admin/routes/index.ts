@@ -43,4 +43,10 @@ export const adminRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/AdminCatalogCreatePage.vue'),
     meta: { robots: 'noindex, nofollow' },
   },
+  {
+    path: '/admin/catalogue/:id',
+    name: 'admin-catalog-edit',
+    component: () => import('../pages/AdminCatalogEditPage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
 ]

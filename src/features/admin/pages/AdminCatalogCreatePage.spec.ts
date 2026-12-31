@@ -47,6 +47,7 @@ const sampleMedicine: AdminCatalogItemDto = {
   laboratory: 'GSK',
   packaging: 'Boîte de 12',
   requiresPrescription: true,
+  isActive: true,
   createdAt: '2026-12-31T00:00:00.000Z',
 }
 

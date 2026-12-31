@@ -827,6 +827,107 @@
         ]
       }
     },
+    "/api/v1/admin/catalog/{id}": {
+      "get": {
+        "operationId": "AdminController_getCatalogMedicine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCatalogItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Médicament introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Consulter le détail d'un médicament du catalogue",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminController_updateCatalogMedicine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUpdateMedicineDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCatalogItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Médicament introuvable"
+          },
+          "409": {
+            "description": "Doublon potentiel détecté"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Modifier un médicament du catalogue central",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/pharmacies/{id}/detail": {
       "get": {
         "operationId": "AdminController_getAdminPharmacyDetail",
@@ -1984,6 +2085,10 @@
             "type": "boolean",
             "example": true
           },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -1998,6 +2103,7 @@
           "laboratory",
           "packaging",
           "requiresPrescription",
+          "isActive",
           "createdAt"
         ]
       },
@@ -2021,6 +2127,52 @@
         ]
       },
       "AdminCreateMedicineDto": {
+        "type": "object",
+        "properties": {
+          "brandName": {
+            "type": "string",
+            "example": "Clamoxyl"
+          },
+          "dci": {
+            "type": "string",
+            "example": "Amoxicilline"
+          },
+          "dosage": {
+            "type": "string",
+            "example": "500 mg"
+          },
+          "form": {
+            "type": "string",
+            "example": "Gélule"
+          },
+          "laboratory": {
+            "type": "string",
+            "example": "GSK"
+          },
+          "packaging": {
+            "type": "string",
+            "example": "Boîte de 12"
+          },
+          "requiresPrescription": {
+            "type": "boolean",
+            "example": true
+          },
+          "force": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "brandName",
+          "dci",
+          "dosage",
+          "form",
+          "laboratory",
+          "packaging",
+          "requiresPrescription"
+        ]
+      },
+      "AdminUpdateMedicineDto": {
         "type": "object",
         "properties": {
           "brandName": {

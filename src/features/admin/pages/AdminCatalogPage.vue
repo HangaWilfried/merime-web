@@ -190,28 +190,36 @@ async function retryList(): Promise<void> {
         </div>
 
         <section v-else :aria-label="t('admin.catalog.listLabel')" class="flex flex-col gap-3">
-          <Card
+          <RouterLink
             v-for="item in catalogData.items"
             :key="item.id"
-            class="flex flex-col gap-1.5 rounded-2xl p-4 transition-colors hover:border-primary"
+            :to="{ name: 'admin-catalog-edit', params: { id: item.id } }"
+            class="block rounded-2xl focus-visible:outline-2 focus-visible:outline-primary"
           >
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex min-w-0 flex-col">
-                <span class="truncate text-sm font-semibold text-foreground tabular-nums">
-                  {{ item.brandName }} {{ item.dosage }}
-                </span>
-                <span class="truncate text-xs text-primary">
-                  {{ t('admin.catalog.dciLabel', { dci: item.dci }) }}
-                </span>
+            <Card class="flex flex-col gap-1.5 rounded-2xl p-4 transition-colors hover:border-primary">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex min-w-0 flex-col">
+                  <span class="truncate text-sm font-semibold text-foreground tabular-nums">
+                    {{ item.brandName }} {{ item.dosage }}
+                  </span>
+                  <span class="truncate text-xs text-primary">
+                    {{ t('admin.catalog.dciLabel', { dci: item.dci }) }}
+                  </span>
+                </div>
+                <div class="flex shrink-0 items-center gap-1.5">
+                  <Badge v-if="!item.isActive" variant="secondary" class="shrink-0">
+                    {{ t('admin.catalogEdit.statusArchived') }}
+                  </Badge>
+                  <Badge v-if="item.requiresPrescription" variant="warning" class="shrink-0">
+                    {{ t('admin.catalog.prescriptionBadge') }}
+                  </Badge>
+                </div>
               </div>
-              <Badge v-if="item.requiresPrescription" variant="warning" class="shrink-0">
-                {{ t('admin.catalog.prescriptionBadge') }}
-              </Badge>
-            </div>
-            <p class="text-xs text-muted-foreground tabular-nums">
-              {{ item.laboratory }} · {{ item.form }} · {{ item.packaging }}
-            </p>
-          </Card>
+              <p class="text-xs text-muted-foreground tabular-nums">
+                {{ item.laboratory }} · {{ item.form }} · {{ item.packaging }}
+              </p>
+            </Card>
+          </RouterLink>
         </section>
       </template>
     </div>

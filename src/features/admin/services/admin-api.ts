@@ -2,6 +2,7 @@ import {
   adminControllerApprovePharmacy,
   adminControllerCreateCatalogMedicine,
   adminControllerGetAdminPharmacyDetail,
+  adminControllerGetCatalogMedicine,
   adminControllerGetDashboard,
   adminControllerGetPharmacyDossier,
   adminControllerListAdminPharmacies,
@@ -11,6 +12,7 @@ import {
   adminControllerRejectPharmacy,
   adminControllerRequestPharmacyPhoto,
   adminControllerSuspendAdminPharmacy,
+  adminControllerUpdateCatalogMedicine,
 } from '@/shared/api/generated/sdk.gen'
 import type {
   AdminCatalogItemDto,
@@ -27,6 +29,7 @@ import type {
   AdminRejectPharmacyDto,
   AdminRequestPhotoDto,
   AdminSuspendPharmacyDto,
+  AdminUpdateMedicineDto,
 } from '@/shared/api/generated/types.gen'
 
 export type AdminPharmaciesFilterParams = NonNullable<
@@ -41,6 +44,9 @@ export function adminPharmaciesQueryKey(filters: AdminPharmaciesFilterParams) {
 }
 export function adminCatalogQueryKey(filters: AdminCatalogFilterParams) {
   return ['admin', 'catalog', 'list', filters] as const
+}
+export function adminCatalogDetailQueryKey(id: string) {
+  return ['admin', 'catalog', 'detail', id] as const
 }
 export function adminPharmacyDossierQueryKey(id: string) {
   return ['admin', 'pharmacies', 'dossier', id] as const
@@ -119,6 +125,17 @@ export async function createAdminCatalogMedicine(
   payload: AdminCreateMedicineDto,
 ): Promise<AdminCatalogItemDto> {
   return unwrapAdminResult(await adminControllerCreateCatalogMedicine({ body: payload }))
+}
+
+export async function getAdminCatalogMedicine(id: string): Promise<AdminCatalogItemDto> {
+  return unwrapAdminResult(await adminControllerGetCatalogMedicine({ path: { id } }))
+}
+
+export async function updateAdminCatalogMedicine(
+  id: string,
+  payload: AdminUpdateMedicineDto,
+): Promise<AdminCatalogItemDto> {
+  return unwrapAdminResult(await adminControllerUpdateCatalogMedicine({ path: { id }, body: payload }))
 }
 
 export async function getAdminPharmacyDossier(id: string): Promise<AdminPharmacyDossierDto> {
