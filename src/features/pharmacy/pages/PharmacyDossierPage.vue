@@ -37,6 +37,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/ui/select'
+import { StatusToast } from '@/shared/ui/toast'
 import {
   getPharmacyDossier,
   PharmacyError,
@@ -140,6 +141,20 @@ function formatDate(iso: string): string {
   }).format(new Date(iso))
 }
 
+const REJECTION_REASON_CODES = new Set([
+  'DUPLICATE_PHARMACY',
+  'NON_COMPLIANT_LICENSE',
+  'FAKE_PHARMACY',
+  'OTHER',
+])
+
+function formatActionMessage(raw: string): string {
+  if (REJECTION_REASON_CODES.has(raw)) {
+    return t(`pharmacy.dossier.rejectionReasons.${raw}`)
+  }
+  return raw
+}
+
 function documentStatusVariant(
   status: PharmacyDossierDocumentDto['status'] | 'MISSING',
 ): 'success' | 'warning' | 'destructive' | 'secondary' {
@@ -153,7 +168,7 @@ const sheetOpen = ref(false)
 const selectedDocType = ref<DocumentType>('EXERCISE_AUTHORIZATION')
 const selectedFile = ref<File | null>(null)
 const uploadError = ref<string | null>(null)
-const successMessage = ref<string | null>(null)
+const toastMessage = ref('')
 
 const selectedDocRecord = computed(() => findDocByType(selectedDocType.value))
 
@@ -202,7 +217,7 @@ const updateMutation = useMutation({
     await queryClient.invalidateQueries({ queryKey: myProfileQueryKey })
     sheetOpen.value = false
     selectedFile.value = null
-    successMessage.value = t('pharmacy.dossier.updatedSuccess')
+    toastMessage.value = t('pharmacy.dossier.updatedSuccess')
   },
   onError: (err) => {
     if (err instanceof PharmacyError && err.reason === 'unauthenticated') {
@@ -267,13 +282,7 @@ function submitDocumentUpdate() {
       </Card>
 
       <template v-else-if="dossier">
-        <p
-          v-if="successMessage"
-          role="status"
-          class="rounded-xl bg-success-container px-4 py-2.5 text-xs font-semibold text-success"
-        >
-          {{ successMessage }}
-        </p>
+        <StatusToast v-model="toastMessage" />
 
         <!-- Statut de vérification -->
         <section
@@ -314,7 +323,7 @@ function submitDocumentUpdate() {
               v-if="dossier.actionRequiredMessage"
               class="mt-1 rounded-xl bg-error-container/60 px-3 py-2 text-xs text-on-error-container"
             >
-              {{ dossier.actionRequiredMessage }}
+              {{ formatActionMessage(dossier.actionRequiredMessage) }}
             </p>
           </div>
         </section>

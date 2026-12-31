@@ -416,11 +416,22 @@ export type AdminPharmacyDetailDto = {
     suspendedAt: string | null;
     suspensionReasonCode?: 'EXPIRED_LICENSE' | 'NON_COMPLIANT_STOCK' | 'REPEATED_COMPLAINTS' | 'OTHER';
     suspensionCustomReason: string | null;
+    documents?: Array<PharmacyDossierDocumentDto>;
 };
 
 export type AdminSuspendPharmacyDto = {
     reasonCode: 'EXPIRED_LICENSE' | 'NON_COMPLIANT_STOCK' | 'REPEATED_COMPLAINTS' | 'OTHER';
     customReason?: string;
+};
+
+export type AdminReviewPharmacyDocumentDto = {
+    status: 'APPROVED' | 'REJECTED';
+    reason?: string;
+};
+
+export type AdminReviewPharmacyDocumentResponseDto = {
+    id: string;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
 };
 
 export type AppControllerGetHelloData = {
@@ -1271,3 +1282,34 @@ export type AdminControllerReactivateAdminPharmacyResponses = {
 };
 
 export type AdminControllerReactivateAdminPharmacyResponse = AdminControllerReactivateAdminPharmacyResponses[keyof AdminControllerReactivateAdminPharmacyResponses];
+
+export type AdminControllerReviewPharmacyDocumentData = {
+    body: AdminReviewPharmacyDocumentDto;
+    path: {
+        id: string;
+        documentId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/pharmacies/{id}/documents/{documentId}';
+};
+
+export type AdminControllerReviewPharmacyDocumentErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Document introuvable pour cette officine
+     */
+    404: unknown;
+};
+
+export type AdminControllerReviewPharmacyDocumentResponses = {
+    200: AdminReviewPharmacyDocumentResponseDto;
+};
+
+export type AdminControllerReviewPharmacyDocumentResponse = AdminControllerReviewPharmacyDocumentResponses[keyof AdminControllerReviewPharmacyDocumentResponses];

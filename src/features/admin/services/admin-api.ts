@@ -13,6 +13,7 @@ import {
   adminControllerReactivateCatalogMedicine,
   adminControllerRejectPharmacy,
   adminControllerRequestPharmacyPhoto,
+  adminControllerReviewPharmacyDocument,
   adminControllerSuspendAdminPharmacy,
   adminControllerUpdateCatalogMedicine,
 } from '@/shared/api/generated/sdk.gen'
@@ -28,6 +29,8 @@ import type {
   AdminPharmacyDetailDto,
   AdminPharmacyDossierDto,
   AdminPharmacyStatusResponseDto,
+  AdminReviewPharmacyDocumentDto,
+  AdminReviewPharmacyDocumentResponseDto,
   AdminRejectPharmacyDto,
   AdminRequestPhotoDto,
   AdminSuspendPharmacyDto,
@@ -185,4 +188,17 @@ export async function suspendAdminPharmacy(
 
 export async function reactivateAdminPharmacy(id: string): Promise<AdminPharmacyStatusResponseDto> {
   return unwrapAdminResult(await adminControllerReactivateAdminPharmacy({ path: { id } }))
+}
+
+export async function reviewAdminPharmacyDocument(
+  pharmacyId: string,
+  documentId: string,
+  payload: AdminReviewPharmacyDocumentDto,
+): Promise<AdminReviewPharmacyDocumentResponseDto> {
+  return unwrapAdminResult(
+    await adminControllerReviewPharmacyDocument({
+      path: { id: pharmacyId, documentId },
+      body: payload,
+    }),
+  )
 }

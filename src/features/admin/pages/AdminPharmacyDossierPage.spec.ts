@@ -230,6 +230,58 @@ describe('AdminPharmacyDossierPage', () => {
     })
   })
 
+  it('requests a photo with predefined chips and reveals input only when Autre is selected', async () => {
+    getSessionMock.mockResolvedValue({
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'Administrateur Merime',
+      phone: '+237000000003',
+      platformRole: 'ADMIN',
+    })
+    getDossierMock.mockResolvedValue(sampleDossier)
+    requestPhotoMock.mockResolvedValue({
+      id: sampleDossier.id,
+      status: 'ACTION_REQUIRED',
+    })
+
+    const { wrapper } = await mountDossierPage()
+
+    const photoBtn = wrapper.findAll('button').find((b) => b.text().includes('Demander photo'))
+    expect(photoBtn).toBeDefined()
+    await photoBtn!.trigger('click')
+    await flushPromises()
+
+    expect(
+      document.body.querySelector('input[placeholder*="Motif court"]'),
+    ).toBeNull()
+
+    const otherChip = Array.from(document.body.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Autre',
+    )
+    expect(otherChip).toBeDefined()
+    otherChip!.click()
+    await flushPromises()
+
+    const customInput = document.body.querySelector(
+      'input[placeholder*="Motif court"]',
+    ) as HTMLInputElement
+    expect(customInput).not.toBeNull()
+    customInput.value = 'Photo de la façade illisible'
+    customInput.dispatchEvent(new Event('input'))
+    await flushPromises()
+
+    const sendBtn = Array.from(document.body.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Envoyer',
+    )
+    expect(sendBtn).toBeDefined()
+    sendBtn!.click()
+    await flushPromises()
+
+    expect(requestPhotoMock).toHaveBeenCalledWith(sampleDossier.id, {
+      documentType: 'EXERCISE_AUTHORIZATION',
+      message: 'Photo de la façade illisible',
+    })
+  })
+
   it('returns to the previous admin page when clicking back', async () => {
     getSessionMock.mockResolvedValue({
       id: '00000000-0000-4000-8000-000000000001',

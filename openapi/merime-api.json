@@ -1319,6 +1319,69 @@
           "Admin"
         ]
       }
+    },
+    "/api/v1/admin/pharmacies/{id}/documents/{documentId}": {
+      "patch": {
+        "operationId": "AdminController_reviewPharmacyDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminReviewPharmacyDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewPharmacyDocumentResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Document introuvable pour cette officine"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Valider ou refuser une pièce justificative d'une pharmacie",
+        "tags": [
+          "Admin"
+        ]
+      }
     }
   },
   "info": {
@@ -2821,6 +2884,12 @@
             "type": "string",
             "nullable": true,
             "example": null
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PharmacyDossierDocumentDto"
+            }
           }
         },
         "required": [
@@ -2862,6 +2931,46 @@
         },
         "required": [
           "reasonCode"
+        ]
+      },
+      "AdminReviewPharmacyDocumentDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "example": "Document illisible"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "AdminReviewPharmacyDocumentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status"
         ]
       }
     }

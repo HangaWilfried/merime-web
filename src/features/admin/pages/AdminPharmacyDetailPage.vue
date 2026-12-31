@@ -38,6 +38,7 @@ import {
   adminPharmacyDetailQueryKey,
   getAdminPharmacyDetail,
   reactivateAdminPharmacy,
+  reviewAdminPharmacyDocument,
   suspendAdminPharmacy,
 } from '../services/admin-api'
 
@@ -177,6 +178,24 @@ const reactivateMutation = useMutation({
   onSuccess: async () => {
     reactivateSheetOpen.value = false
     await invalidateAfterModeration()
+  },
+  onError: (error) => {
+    if (!handleActionError(error)) {
+      actionError.value = t('admin.pharmacyDetail.actionFailed')
+    }
+  },
+})
+
+const reviewDocumentMutation = useMutation({
+  mutationFn: (input: { documentId: string; status: 'APPROVED' | 'REJECTED' }) =>
+    reviewAdminPharmacyDocument(pharmacyId.value, input.documentId, {
+      status: input.status,
+    }),
+  onSuccess: async () => {
+    await Promise.all([
+      invalidateAfterModeration(),
+      queryClient.invalidateQueries({ queryKey: ['pharmacy-dossier', pharmacyId.value] }),
+    ])
   },
   onError: (error) => {
     if (!handleActionError(error)) {
@@ -365,6 +384,67 @@ async function retryDetail(): Promise<void> {
             </span>
           </div>
           <BadgeCheck class="size-5 shrink-0 text-primary" aria-hidden="true" />
+        </Card>
+
+        <!-- Pièces justificatives -->
+        <Card
+          v-if="pharmacy.documents && pharmacy.documents.length > 0"
+          class="flex flex-col gap-3 rounded-2xl p-4"
+        >
+          <h2 class="text-sm font-semibold text-foreground">
+            {{ t('admin.pharmacyDetail.documentsTitle') }}
+          </h2>
+          <div class="divide-y divide-border">
+            <div
+              v-for="doc in pharmacy.documents"
+              :key="doc.id"
+              class="flex flex-col gap-2 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <span class="truncate text-sm font-medium text-foreground">
+                  {{ t(`pharmacy.register.docs.${doc.type}`) }}
+                </span>
+                <span class="truncate text-xs text-muted-foreground">
+                  {{ doc.fileName }}
+                </span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <Badge
+                  :variant="
+                    doc.status === 'APPROVED'
+                      ? 'success'
+                      : doc.status === 'PENDING'
+                        ? 'warning'
+                        : 'destructive'
+                  "
+                >
+                  {{ t(`admin.pharmacyDetail.documentStatuses.${doc.status}`) }}
+                </Badge>
+                <template v-if="doc.status === 'PENDING'">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    class="rounded-full text-xs"
+                    :disabled="reviewDocumentMutation.isPending.value"
+                    @click="reviewDocumentMutation.mutate({ documentId: doc.id, status: 'APPROVED' })"
+                  >
+                    {{ t('admin.pharmacyDetail.approveDocumentBtn') }}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    class="rounded-full text-xs"
+                    :disabled="reviewDocumentMutation.isPending.value"
+                    @click="reviewDocumentMutation.mutate({ documentId: doc.id, status: 'REJECTED' })"
+                  >
+                    {{ t('admin.pharmacyDetail.rejectDocumentBtn') }}
+                  </Button>
+                </template>
+              </div>
+            </div>
+          </div>
         </Card>
 
         <!-- Action d'administration -->

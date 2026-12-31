@@ -135,6 +135,12 @@ export const fr = {
         REJECTED: 'Dossier refusé',
         SUSPENDED: 'Officine suspendue',
       },
+      rejectionReasons: {
+        DUPLICATE_PHARMACY: "Doublon d'officine",
+        NON_COMPLIANT_LICENSE: 'Agrément non conforme',
+        FAKE_PHARMACY: 'Fausse officine',
+        OTHER: 'Autre motif',
+      },
       verifiedAt: 'Validée le {date}',
       submittedAt: 'Déposée le {date}',
       pharmacistTitle: 'Pharmacien responsable',

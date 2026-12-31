@@ -100,7 +100,8 @@ const requestPhotoDialogOpen = ref(false)
 const rejectDialogOpen = ref(false)
 
 const selectedDocType = ref<AdminPharmacyDocumentDto['type'] | undefined>(undefined)
-const photoMessage = ref('')
+const selectedPhotoReasonCode = ref<string>('BLURRY')
+const customPhotoMessage = ref('')
 const selectedRejectCode = ref<AdminRejectPharmacyDto['reasonCode']>('DUPLICATE_PHARMACY')
 const customRejectReason = ref('')
 const actionError = ref('')
@@ -174,11 +175,30 @@ const approveMutation = useMutation({
   },
 })
 
+const PHOTO_REASONS_BY_DOC: Record<string, readonly string[]> = {
+  EXERCISE_AUTHORIZATION: ['BLURRY', 'ILLEGIBLE_NUMBER', 'CROPPED_PAGE', 'EXPIRED', 'OTHER'],
+  ONPC_ATTESTATION: ['BLURRY', 'ILLEGIBLE_STAMP', 'EXPIRED', 'CROPPED_PAGE', 'OTHER'],
+}
+const DEFAULT_PHOTO_REASONS = ['BLURRY', 'ILLEGIBLE_DOCUMENT', 'CROPPED_PAGE', 'EXPIRED', 'OTHER'] as const
+
+const photoReasonCodes = computed(() =>
+  selectedDocType.value
+    ? (PHOTO_REASONS_BY_DOC[selectedDocType.value] ?? DEFAULT_PHOTO_REASONS)
+    : DEFAULT_PHOTO_REASONS,
+)
+
+const resolvedPhotoMessage = computed(() => {
+  if (selectedPhotoReasonCode.value === 'OTHER') {
+    return customPhotoMessage.value.trim()
+  }
+  return t(`admin.dossier.photoReasons.${selectedPhotoReasonCode.value}`)
+})
+
 const requestPhotoMutation = useMutation({
   mutationFn: () =>
     requestAdminPharmacyPhoto(pharmacyId.value, {
       documentType: selectedDocType.value,
-      message: photoMessage.value.trim(),
+      message: resolvedPhotoMessage.value,
     }),
   onSuccess: async () => {
     requestPhotoDialogOpen.value = false
@@ -210,10 +230,22 @@ const rejectMutation = useMutation({
   },
 })
 
+function selectPhotoDocType(docType: AdminPharmacyDocumentDto['type']): void {
+  selectedDocType.value = docType
+  const available = PHOTO_REASONS_BY_DOC[docType] ?? DEFAULT_PHOTO_REASONS
+  selectedPhotoReasonCode.value = available[0] ?? 'BLURRY'
+  customPhotoMessage.value = ''
+}
+
 function openRequestPhotoDialog(): void {
   actionError.value = ''
-  selectedDocType.value = dossier.value?.documents[0]?.type
-  photoMessage.value = ''
+  const firstDocType = dossier.value?.documents[0]?.type
+  selectedDocType.value = firstDocType
+  const available = firstDocType
+    ? (PHOTO_REASONS_BY_DOC[firstDocType] ?? DEFAULT_PHOTO_REASONS)
+    : DEFAULT_PHOTO_REASONS
+  selectedPhotoReasonCode.value = available[0] ?? 'BLURRY'
+  customPhotoMessage.value = ''
   requestPhotoDialogOpen.value = true
 }
 
@@ -564,13 +596,37 @@ function goBack(): void {
                     : 'bg-secondary text-foreground hover:bg-primary-container/60',
                 )
               "
-              @click="selectedDocType = doc.type"
+              @click="selectPhotoDocType(doc.type)"
             >
               {{ t(`admin.dossier.documentTypes.${doc.type}`) }}
             </Button>
           </div>
+          <span class="text-xs font-medium text-muted-foreground">
+            {{ t('admin.dossier.photoReasonLabel') }}
+          </span>
+          <div class="flex flex-wrap gap-1.5">
+            <Button
+              v-for="reasonCode in photoReasonCodes"
+              :key="reasonCode"
+              type="button"
+              variant="secondary"
+              size="sm"
+              :class="
+                cn(
+                  'min-h-10 rounded-full px-3 text-xs font-semibold transition-colors',
+                  selectedPhotoReasonCode === reasonCode
+                    ? 'border border-primary bg-primary-container text-on-primary-container hover:bg-primary-container'
+                    : 'bg-secondary text-foreground hover:bg-primary-container/60',
+                )
+              "
+              @click="selectedPhotoReasonCode = reasonCode"
+            >
+              {{ t(`admin.dossier.photoReasons.${reasonCode}`) }}
+            </Button>
+          </div>
           <Input
-            v-model="photoMessage"
+            v-if="selectedPhotoReasonCode === 'OTHER'"
+            v-model="customPhotoMessage"
             :placeholder="t('admin.dossier.messagePlaceholder')"
             class="min-h-12 rounded-xl"
           />
@@ -583,7 +639,7 @@ function goBack(): void {
           <Button
             type="button"
             class="min-h-12 rounded-full"
-            :disabled="!photoMessage.trim() || requestPhotoMutation.isPending.value"
+            :disabled="!resolvedPhotoMessage || requestPhotoMutation.isPending.value"
             @click="requestPhotoMutation.mutate()"
           >
             {{ t('admin.dossier.sendRequest') }}

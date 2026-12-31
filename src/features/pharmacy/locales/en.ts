@@ -135,6 +135,12 @@ export const en = {
         REJECTED: 'Application rejected',
         SUSPENDED: 'Pharmacy suspended',
       },
+      rejectionReasons: {
+        DUPLICATE_PHARMACY: 'Duplicate pharmacy',
+        NON_COMPLIANT_LICENSE: 'Non-compliant license',
+        FAKE_PHARMACY: 'Fake pharmacy',
+        OTHER: 'Other reason',
+      },
       verifiedAt: 'Verified on {date}',
       submittedAt: 'Submitted on {date}',
       pharmacistTitle: 'Responsible pharmacist',
