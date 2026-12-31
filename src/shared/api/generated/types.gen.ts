@@ -247,6 +247,47 @@ export type AdminPendingPharmaciesResponseDto = {
     items: Array<AdminPendingPharmacyListItemDto>;
 };
 
+export type AdminPharmacyDocumentDto = {
+    id: string;
+    type: 'EXERCISE_AUTHORIZATION' | 'ONPC_ATTESTATION' | 'PROFESSIONAL_INSURANCE' | 'ONPC_RECEIPT' | 'OPENING_CONFORMITY' | 'RCCM_NIU';
+    fileName: string;
+    mimeType: string;
+    sizeBytes: number;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
+    viewUrl: string;
+};
+
+export type AdminPharmacyDossierDto = {
+    id: string;
+    name: string;
+    city: string;
+    neighborhood: string;
+    counterPhone: string;
+    landmark: string;
+    latitude: number | null;
+    longitude: number | null;
+    pharmacistName: string;
+    onpcNumber: string;
+    status: 'PENDING_VERIFICATION' | 'ACTION_REQUIRED' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED';
+    createdAt: string;
+    documents: Array<AdminPharmacyDocumentDto>;
+};
+
+export type AdminPharmacyStatusResponseDto = {
+    id: string;
+    status: 'PENDING_VERIFICATION' | 'ACTION_REQUIRED' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED';
+};
+
+export type AdminRequestPhotoDto = {
+    documentType?: 'EXERCISE_AUTHORIZATION' | 'ONPC_ATTESTATION' | 'PROFESSIONAL_INSURANCE' | 'ONPC_RECEIPT' | 'OPENING_CONFORMITY' | 'RCCM_NIU';
+    message: string;
+};
+
+export type AdminRejectPharmacyDto = {
+    reasonCode: 'DUPLICATE_PHARMACY' | 'NON_COMPLIANT_LICENSE' | 'FAKE_PHARMACY' | 'OTHER';
+    customReason?: string;
+};
+
 export type AppControllerGetHelloData = {
     body?: never;
     path?: never;
@@ -563,3 +604,135 @@ export type AdminControllerListPendingPharmaciesResponses = {
 };
 
 export type AdminControllerListPendingPharmaciesResponse = AdminControllerListPendingPharmaciesResponses[keyof AdminControllerListPendingPharmaciesResponses];
+
+export type AdminControllerGetPharmacyDossierData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/pharmacies/{id}';
+};
+
+export type AdminControllerGetPharmacyDossierErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Dossier introuvable
+     */
+    404: unknown;
+};
+
+export type AdminControllerGetPharmacyDossierResponses = {
+    200: AdminPharmacyDossierDto;
+};
+
+export type AdminControllerGetPharmacyDossierResponse = AdminControllerGetPharmacyDossierResponses[keyof AdminControllerGetPharmacyDossierResponses];
+
+export type AdminControllerApprovePharmacyData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/pharmacies/{id}/approve';
+};
+
+export type AdminControllerApprovePharmacyErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Dossier introuvable
+     */
+    404: unknown;
+    /**
+     * Transition de statut invalide
+     */
+    409: unknown;
+};
+
+export type AdminControllerApprovePharmacyResponses = {
+    200: AdminPharmacyStatusResponseDto;
+};
+
+export type AdminControllerApprovePharmacyResponse = AdminControllerApprovePharmacyResponses[keyof AdminControllerApprovePharmacyResponses];
+
+export type AdminControllerRequestPharmacyPhotoData = {
+    body: AdminRequestPhotoDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/pharmacies/{id}/request-photo';
+};
+
+export type AdminControllerRequestPharmacyPhotoErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Dossier introuvable
+     */
+    404: unknown;
+    /**
+     * Transition de statut invalide
+     */
+    409: unknown;
+};
+
+export type AdminControllerRequestPharmacyPhotoResponses = {
+    200: AdminPharmacyStatusResponseDto;
+};
+
+export type AdminControllerRequestPharmacyPhotoResponse = AdminControllerRequestPharmacyPhotoResponses[keyof AdminControllerRequestPharmacyPhotoResponses];
+
+export type AdminControllerRejectPharmacyData = {
+    body: AdminRejectPharmacyDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/pharmacies/{id}/reject';
+};
+
+export type AdminControllerRejectPharmacyErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès réservé aux administrateurs
+     */
+    403: unknown;
+    /**
+     * Dossier introuvable
+     */
+    404: unknown;
+    /**
+     * Transition de statut invalide
+     */
+    409: unknown;
+};
+
+export type AdminControllerRejectPharmacyResponses = {
+    200: AdminPharmacyStatusResponseDto;
+};
+
+export type AdminControllerRejectPharmacyResponse = AdminControllerRejectPharmacyResponses[keyof AdminControllerRejectPharmacyResponses];

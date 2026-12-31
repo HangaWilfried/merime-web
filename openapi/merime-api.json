@@ -444,6 +444,215 @@
           "Admin"
         ]
       }
+    },
+    "/api/v1/admin/pharmacies/{id}": {
+      "get": {
+        "operationId": "AdminController_getPharmacyDossier",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmacyDossierDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Dossier introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Consulter le détail d'un dossier pharmacie",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacies/{id}/approve": {
+      "post": {
+        "operationId": "AdminController_approvePharmacy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmacyStatusResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Dossier introuvable"
+          },
+          "409": {
+            "description": "Transition de statut invalide"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Valider et activer une officine",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacies/{id}/request-photo": {
+      "post": {
+        "operationId": "AdminController_requestPharmacyPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminRequestPhotoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmacyStatusResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Dossier introuvable"
+          },
+          "409": {
+            "description": "Transition de statut invalide"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Demander une pièce complémentaire (statut Action requise)",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacies/{id}/reject": {
+      "post": {
+        "operationId": "AdminController_rejectPharmacy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminRejectPharmacyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmacyStatusResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Dossier introuvable"
+          },
+          "409": {
+            "description": "Transition de statut invalide"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Refuser un dossier de pharmacie",
+        "tags": [
+          "Admin"
+        ]
+      }
     }
   },
   "info": {
@@ -1169,6 +1378,209 @@
         "required": [
           "total",
           "items"
+        ]
+      },
+      "AdminPharmacyDocumentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "EXERCISE_AUTHORIZATION",
+              "ONPC_ATTESTATION",
+              "PROFESSIONAL_INSURANCE",
+              "ONPC_RECEIPT",
+              "OPENING_CONFORMITY",
+              "RCCM_NIU"
+            ]
+          },
+          "fileName": {
+            "type": "string",
+            "example": "autorisation-exercice.pdf"
+          },
+          "mimeType": {
+            "type": "string",
+            "example": "application/pdf"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "example": 245760
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "viewUrl": {
+            "type": "string",
+            "example": "https://s3.us-east-005.backblazeb2.com/merime/..."
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "fileName",
+          "mimeType",
+          "sizeBytes",
+          "status",
+          "viewUrl"
+        ]
+      },
+      "AdminPharmacyDossierDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Pharmacie Saint-Luc"
+          },
+          "city": {
+            "type": "string",
+            "example": "Douala"
+          },
+          "neighborhood": {
+            "type": "string",
+            "example": "Akwa"
+          },
+          "counterPhone": {
+            "type": "string",
+            "example": "+237699421805"
+          },
+          "landmark": {
+            "type": "string",
+            "example": "Bd de la Liberté, face Total"
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.0511
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 9.7679
+          },
+          "pharmacistName": {
+            "type": "string",
+            "example": "Dr. Mireille Ngassa"
+          },
+          "onpcNumber": {
+            "type": "string",
+            "example": "ONPC-2023-1104"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_VERIFICATION",
+              "ACTION_REQUIRED",
+              "ACTIVE",
+              "REJECTED",
+              "SUSPENDED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPharmacyDocumentDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "neighborhood",
+          "counterPhone",
+          "landmark",
+          "latitude",
+          "longitude",
+          "pharmacistName",
+          "onpcNumber",
+          "status",
+          "createdAt",
+          "documents"
+        ]
+      },
+      "AdminPharmacyStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_VERIFICATION",
+              "ACTION_REQUIRED",
+              "ACTIVE",
+              "REJECTED",
+              "SUSPENDED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "AdminRequestPhotoDto": {
+        "type": "object",
+        "properties": {
+          "documentType": {
+            "type": "string",
+            "enum": [
+              "EXERCISE_AUTHORIZATION",
+              "ONPC_ATTESTATION",
+              "PROFESSIONAL_INSURANCE",
+              "ONPC_RECEIPT",
+              "OPENING_CONFORMITY",
+              "RCCM_NIU"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "example": "Merci de renvoyer une photo plus nette de la façade."
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "AdminRejectPharmacyDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "DUPLICATE_PHARMACY",
+              "NON_COMPLIANT_LICENSE",
+              "FAKE_PHARMACY",
+              "OTHER"
+            ],
+            "example": "DUPLICATE_PHARMACY"
+          },
+          "customReason": {
+            "type": "string",
+            "example": "Précision complémentaire"
+          }
+        },
+        "required": [
+          "reasonCode"
         ]
       }
     }

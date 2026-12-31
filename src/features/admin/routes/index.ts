@@ -13,4 +13,10 @@ export const adminRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/AdminPendingPharmaciesPage.vue'),
     meta: { robots: 'noindex, nofollow' },
   },
+  {
+    path: '/admin/dossiers/:id',
+    name: 'admin-pharmacy-dossier',
+    component: () => import('../pages/AdminPharmacyDossierPage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
 ]

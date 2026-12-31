@@ -201,7 +201,7 @@ function navIconStrokeWidth(item: AppNavItem): number {
         </div>
       </header>
 
-      <main class="mx-auto w-full max-w-[1040px] flex-1 px-4 py-4 pb-24 lg:px-10 lg:py-8 lg:pb-10">
+      <main class="mx-auto flex w-full max-w-[1040px] flex-1 flex-col px-4 py-4 pb-24 lg:px-10 lg:py-8 lg:pb-10">
         <slot />
       </main>
     </div>

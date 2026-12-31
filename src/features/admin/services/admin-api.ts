@@ -1,16 +1,27 @@
 import {
+  adminControllerApprovePharmacy,
   adminControllerGetDashboard,
+  adminControllerGetPharmacyDossier,
   adminControllerListPendingPharmacies,
+  adminControllerRejectPharmacy,
+  adminControllerRequestPharmacyPhoto,
 } from '@/shared/api/generated/sdk.gen'
 import type {
   AdminDashboardDto,
   AdminPendingPharmaciesResponseDto,
+  AdminPharmacyDossierDto,
+  AdminPharmacyStatusResponseDto,
+  AdminRejectPharmacyDto,
+  AdminRequestPhotoDto,
 } from '@/shared/api/generated/types.gen'
 
 export const adminDashboardQueryKey = ['admin', 'dashboard'] as const
 export const adminPendingPharmaciesQueryKey = ['admin', 'pharmacies', 'pending'] as const
+export function adminPharmacyDossierQueryKey(id: string) {
+  return ['admin', 'pharmacies', 'dossier', id] as const
+}
 
-export type AdminFailure = 'unauthenticated' | 'forbidden' | 'unavailable'
+export type AdminFailure = 'unauthenticated' | 'forbidden' | 'not-found' | 'conflict' | 'unavailable'
 
 export class AdminError extends Error {
   constructor(readonly reason: AdminFailure) {
@@ -20,7 +31,11 @@ export class AdminError extends Error {
 }
 
 function mapAdminErrorStatus(status?: number): AdminFailure {
-  return status === 401 ? 'unauthenticated' : status === 403 ? 'forbidden' : 'unavailable'
+  if (status === 401) return 'unauthenticated'
+  if (status === 403) return 'forbidden'
+  if (status === 404) return 'not-found'
+  if (status === 409) return 'conflict'
+  return 'unavailable'
 }
 
 export async function getAdminDashboard(): Promise<AdminDashboardDto> {
@@ -36,6 +51,56 @@ export async function getAdminDashboard(): Promise<AdminDashboardDto> {
 
 export async function listPendingPharmacies(): Promise<AdminPendingPharmaciesResponseDto> {
   const result = await adminControllerListPendingPharmacies()
+  if (result.error !== undefined) {
+    throw new AdminError(mapAdminErrorStatus(result.response?.status))
+  }
+  if (!result.data) {
+    throw new AdminError('unavailable')
+  }
+  return result.data
+}
+
+export async function getAdminPharmacyDossier(id: string): Promise<AdminPharmacyDossierDto> {
+  const result = await adminControllerGetPharmacyDossier({ path: { id } })
+  if (result.error !== undefined) {
+    throw new AdminError(mapAdminErrorStatus(result.response?.status))
+  }
+  if (!result.data) {
+    throw new AdminError('unavailable')
+  }
+  return result.data
+}
+
+export async function approveAdminPharmacy(id: string): Promise<AdminPharmacyStatusResponseDto> {
+  const result = await adminControllerApprovePharmacy({ path: { id } })
+  if (result.error !== undefined) {
+    throw new AdminError(mapAdminErrorStatus(result.response?.status))
+  }
+  if (!result.data) {
+    throw new AdminError('unavailable')
+  }
+  return result.data
+}
+
+export async function requestAdminPharmacyPhoto(
+  id: string,
+  payload: AdminRequestPhotoDto,
+): Promise<AdminPharmacyStatusResponseDto> {
+  const result = await adminControllerRequestPharmacyPhoto({ path: { id }, body: payload })
+  if (result.error !== undefined) {
+    throw new AdminError(mapAdminErrorStatus(result.response?.status))
+  }
+  if (!result.data) {
+    throw new AdminError('unavailable')
+  }
+  return result.data
+}
+
+export async function rejectAdminPharmacy(
+  id: string,
+  payload: AdminRejectPharmacyDto,
+): Promise<AdminPharmacyStatusResponseDto> {
+  const result = await adminControllerRejectPharmacy({ path: { id }, body: payload })
   if (result.error !== undefined) {
     throw new AdminError(mapAdminErrorStatus(result.response?.status))
   }

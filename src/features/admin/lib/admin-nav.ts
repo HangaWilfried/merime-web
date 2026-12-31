@@ -20,7 +20,7 @@ export function useAdminNavItems(): ComputedRef<AppNavItem[]> {
       to: { name: 'admin-pending-pharmacies' },
       icon: ClipboardCheck,
       activeStyle: 'stroke',
-      activeNames: ['admin-pending-pharmacies'],
+      activeNames: ['admin-pending-pharmacies', 'admin-pharmacy-dossier'],
     },
     {
       id: 'admin-pharmacies',
