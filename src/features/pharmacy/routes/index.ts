@@ -31,4 +31,28 @@ export const pharmacyRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/PharmacyTeamPage.vue'),
     meta: { robots: 'noindex, nofollow' },
   },
+  {
+    path: '/pharmacie/:pharmacyId/catalogue',
+    name: 'pharmacy-catalog',
+    component: () => import('../pages/PharmacyCatalogPage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
+  {
+    path: '/pharmacie/:pharmacyId/catalogue/ajouter',
+    name: 'pharmacy-catalog-add',
+    component: () => import('../pages/PharmacyCatalogAddPage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
+  {
+    path: '/pharmacie/:pharmacyId/catalogue/:itemId',
+    name: 'pharmacy-catalog-edit',
+    component: () => import('../pages/PharmacyCatalogEditPage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
+  {
+    path: '/pharmacie/:pharmacyId/stock',
+    name: 'pharmacy-stock',
+    component: () => import('../pages/PharmacyStockPage.vue'),
+    meta: { robots: 'noindex, nofollow' },
+  },
 ]

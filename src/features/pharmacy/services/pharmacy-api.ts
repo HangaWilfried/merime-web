@@ -1,27 +1,40 @@
 import {
+  pharmaciesControllerAddPharmacyInventoryItem,
   pharmaciesControllerAddPharmacyMember,
+  pharmaciesControllerAdjustPharmacyStock,
   pharmaciesControllerCreatePharmacy,
   pharmaciesControllerDeleteOnboardingDocument,
   pharmaciesControllerGetPharmacyDossier,
+  pharmaciesControllerGetPharmacyInventoryItem,
   pharmaciesControllerGetPharmacySchedules,
   pharmaciesControllerGetPharmacyTeam,
   pharmaciesControllerGetPharmacyWorkspace,
+  pharmaciesControllerListPharmacyInventory,
   pharmaciesControllerPresignDocumentUpload,
+  pharmaciesControllerRemovePharmacyInventoryItem,
   pharmaciesControllerRemovePharmacyMember,
+  pharmaciesControllerSearchCentralCatalogForPharmacy,
   pharmaciesControllerUpdatePharmacyDocument,
+  pharmaciesControllerUpdatePharmacyInventoryItem,
   pharmaciesControllerUpdatePharmacyMemberRole,
   pharmaciesControllerUpdatePharmacySchedules,
 } from '@/shared/api/generated/sdk.gen'
 import type {
+  AddPharmacyInventoryItemDto,
   AddPharmacyMemberDto,
+  AdjustPharmacyStockDto,
+  CatalogSearchResponseDto,
   CreatePharmacyDocumentDto,
   CreatePharmacyDto,
   PharmacyDossierViewDto,
+  PharmacyInventoryItemDto,
+  PharmacyInventoryListResponseDto,
   PharmacySchedulesResponseDto,
   PharmacyTeamResponseDto,
   PharmacyWorkspaceDto,
   PresignedPharmacyDocumentDto,
   PresignPharmacyDocumentDto,
+  UpdatePharmacyInventoryItemDto,
   UpdatePharmacyMemberRoleDto,
   UpdatePharmacySchedulesDto,
 } from '@/shared/api/generated/types.gen'
@@ -34,6 +47,7 @@ export type PharmacyFailure =
   | 'conflict'
   | 'onpc-conflict'
   | 'document-invalid'
+  | 'stock-below-reserved'
   | 'upload-failed'
   | 'unavailable'
 
@@ -273,4 +287,128 @@ export async function removePharmacyMember(
     throw new PharmacyError('unavailable')
   }
   return result.data
+}
+
+export async function listPharmacyInventory(
+  pharmacyId: string,
+  options?: { search?: string; status?: 'AVAILABLE' | 'LOW' | 'OUT' },
+): Promise<PharmacyInventoryListResponseDto> {
+  const result = await pharmaciesControllerListPharmacyInventory({
+    path: { pharmacyId },
+    query: {
+      q: options?.search || undefined,
+      status: options?.status || undefined,
+    },
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function searchCentralCatalogForPharmacy(
+  pharmacyId: string,
+  q: string,
+): Promise<CatalogSearchResponseDto> {
+  const result = await pharmaciesControllerSearchCentralCatalogForPharmacy({
+    path: { pharmacyId },
+    query: { q },
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function getPharmacyInventoryItem(
+  pharmacyId: string,
+  itemId: string,
+): Promise<PharmacyInventoryItemDto> {
+  const result = await pharmaciesControllerGetPharmacyInventoryItem({
+    path: { pharmacyId, itemId },
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function addPharmacyInventoryItem(
+  pharmacyId: string,
+  payload: AddPharmacyInventoryItemDto,
+): Promise<PharmacyInventoryItemDto> {
+  const result = await pharmaciesControllerAddPharmacyInventoryItem({
+    path: { pharmacyId },
+    body: payload,
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function updatePharmacyInventoryItem(
+  pharmacyId: string,
+  itemId: string,
+  payload: UpdatePharmacyInventoryItemDto,
+): Promise<PharmacyInventoryItemDto> {
+  const result = await pharmaciesControllerUpdatePharmacyInventoryItem({
+    path: { pharmacyId, itemId },
+    body: payload,
+  })
+  if (result.error !== undefined) {
+    if (result.response?.status === 422) {
+      throw new PharmacyError('stock-below-reserved')
+    }
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function adjustPharmacyStock(
+  pharmacyId: string,
+  itemId: string,
+  payload: AdjustPharmacyStockDto,
+): Promise<PharmacyInventoryItemDto> {
+  const result = await pharmaciesControllerAdjustPharmacyStock({
+    path: { pharmacyId, itemId },
+    body: payload,
+  })
+  if (result.error !== undefined) {
+    if (result.response?.status === 422) {
+      throw new PharmacyError('stock-below-reserved')
+    }
+    throw mapPharmacyError(result.response?.status)
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function removePharmacyInventoryItem(
+  pharmacyId: string,
+  itemId: string,
+): Promise<void> {
+  const result = await pharmaciesControllerRemovePharmacyInventoryItem({
+    path: { pharmacyId, itemId },
+  })
+  if (result.error !== undefined) {
+    throw mapPharmacyError(result.response?.status)
+  }
 }

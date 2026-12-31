@@ -313,6 +313,70 @@ export type UpdatePharmacyMemberRoleDto = {
     role: 'PHARMACIST' | 'STAFF';
 };
 
+export type PharmacyInventoryItemDto = {
+    id: string;
+    pharmacyId: string;
+    medicineId: string;
+    brandName: string;
+    dci: string;
+    dosage: string;
+    form: string;
+    laboratory: string;
+    packaging: string;
+    requiresPrescription: boolean;
+    internalRef: string | null;
+    priceFcfa: number;
+    quantityOnHand: number;
+    quantityReserved: number;
+    quantityAvailable: number;
+    lowStockThreshold: number;
+    stockStatus: 'AVAILABLE' | 'LOW' | 'OUT';
+    updatedAt: string;
+};
+
+export type PharmacyInventoryListResponseDto = {
+    pharmacyId: string;
+    total: number;
+    lowStockCount: number;
+    outOfStockCount: number;
+    items: Array<PharmacyInventoryItemDto>;
+};
+
+export type CatalogMedicineOptionDto = {
+    id: string;
+    brandName: string;
+    dci: string;
+    dosage: string;
+    form: string;
+    laboratory: string;
+    packaging: string;
+    requiresPrescription: boolean;
+    alreadyInInventory: boolean;
+};
+
+export type CatalogSearchResponseDto = {
+    items: Array<CatalogMedicineOptionDto>;
+};
+
+export type AddPharmacyInventoryItemDto = {
+    medicineId: string;
+    priceFcfa: number;
+    quantityOnHand: number;
+    lowStockThreshold?: number;
+    internalRef?: string;
+};
+
+export type UpdatePharmacyInventoryItemDto = {
+    priceFcfa?: number;
+    quantityOnHand?: number;
+    lowStockThreshold?: number;
+    internalRef?: string | null;
+};
+
+export type AdjustPharmacyStockDto = {
+    quantityOnHand: number;
+};
+
 export type AdminDailyCountDto = {
     date: string;
     count: number;
@@ -1033,6 +1097,240 @@ export type PharmaciesControllerUpdatePharmacyMemberRoleResponses = {
 };
 
 export type PharmaciesControllerUpdatePharmacyMemberRoleResponse = PharmaciesControllerUpdatePharmacyMemberRoleResponses[keyof PharmaciesControllerUpdatePharmacyMemberRoleResponses];
+
+export type PharmaciesControllerListPharmacyInventoryData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+    };
+    query?: {
+        q?: string;
+        status?: string;
+    };
+    url: '/api/v1/pharmacies/{pharmacyId}/inventory';
+};
+
+export type PharmaciesControllerListPharmacyInventoryErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé à cette officine ou officine non active
+     */
+    403: unknown;
+};
+
+export type PharmaciesControllerListPharmacyInventoryResponses = {
+    200: PharmacyInventoryListResponseDto;
+};
+
+export type PharmaciesControllerListPharmacyInventoryResponse = PharmaciesControllerListPharmacyInventoryResponses[keyof PharmaciesControllerListPharmacyInventoryResponses];
+
+export type PharmaciesControllerAddPharmacyInventoryItemData = {
+    body: AddPharmacyInventoryItemDto;
+    path: {
+        pharmacyId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/inventory';
+};
+
+export type PharmaciesControllerAddPharmacyInventoryItemErrors = {
+    /**
+     * Données produit invalides
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Rôle insuffisant
+     */
+    403: unknown;
+    /**
+     * Médicament introuvable
+     */
+    404: unknown;
+    /**
+     * Déjà présent dans le catalogue local
+     */
+    409: unknown;
+};
+
+export type PharmaciesControllerAddPharmacyInventoryItemResponses = {
+    200: PharmacyInventoryItemDto;
+};
+
+export type PharmaciesControllerAddPharmacyInventoryItemResponse = PharmaciesControllerAddPharmacyInventoryItemResponses[keyof PharmaciesControllerAddPharmacyInventoryItemResponses];
+
+export type PharmaciesControllerSearchCentralCatalogForPharmacyData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+    };
+    query?: {
+        q?: string;
+    };
+    url: '/api/v1/pharmacies/{pharmacyId}/inventory/catalog-search';
+};
+
+export type PharmaciesControllerSearchCentralCatalogForPharmacyErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé à cette officine ou officine non active
+     */
+    403: unknown;
+};
+
+export type PharmaciesControllerSearchCentralCatalogForPharmacyResponses = {
+    200: CatalogSearchResponseDto;
+};
+
+export type PharmaciesControllerSearchCentralCatalogForPharmacyResponse = PharmaciesControllerSearchCentralCatalogForPharmacyResponses[keyof PharmaciesControllerSearchCentralCatalogForPharmacyResponses];
+
+export type PharmaciesControllerRemovePharmacyInventoryItemData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/inventory/{itemId}';
+};
+
+export type PharmaciesControllerRemovePharmacyInventoryItemErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Rôle insuffisant
+     */
+    403: unknown;
+    /**
+     * Produit introuvable
+     */
+    404: unknown;
+    /**
+     * Réservations en cours sur ce produit
+     */
+    409: unknown;
+};
+
+export type PharmaciesControllerRemovePharmacyInventoryItemResponses = {
+    /**
+     * Produit supprimé
+     */
+    204: void;
+};
+
+export type PharmaciesControllerRemovePharmacyInventoryItemResponse = PharmaciesControllerRemovePharmacyInventoryItemResponses[keyof PharmaciesControllerRemovePharmacyInventoryItemResponses];
+
+export type PharmaciesControllerGetPharmacyInventoryItemData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/inventory/{itemId}';
+};
+
+export type PharmaciesControllerGetPharmacyInventoryItemErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé
+     */
+    403: unknown;
+    /**
+     * Produit introuvable
+     */
+    404: unknown;
+};
+
+export type PharmaciesControllerGetPharmacyInventoryItemResponses = {
+    200: PharmacyInventoryItemDto;
+};
+
+export type PharmaciesControllerGetPharmacyInventoryItemResponse = PharmaciesControllerGetPharmacyInventoryItemResponses[keyof PharmaciesControllerGetPharmacyInventoryItemResponses];
+
+export type PharmaciesControllerUpdatePharmacyInventoryItemData = {
+    body: UpdatePharmacyInventoryItemDto;
+    path: {
+        pharmacyId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/inventory/{itemId}';
+};
+
+export type PharmaciesControllerUpdatePharmacyInventoryItemErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Rôle insuffisant
+     */
+    403: unknown;
+    /**
+     * Produit introuvable
+     */
+    404: unknown;
+    /**
+     * Stock physique inférieur au stock réservé
+     */
+    422: unknown;
+};
+
+export type PharmaciesControllerUpdatePharmacyInventoryItemResponses = {
+    200: PharmacyInventoryItemDto;
+};
+
+export type PharmaciesControllerUpdatePharmacyInventoryItemResponse = PharmaciesControllerUpdatePharmacyInventoryItemResponses[keyof PharmaciesControllerUpdatePharmacyInventoryItemResponses];
+
+export type PharmaciesControllerAdjustPharmacyStockData = {
+    body: AdjustPharmacyStockDto;
+    path: {
+        pharmacyId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/inventory/{itemId}/stock';
+};
+
+export type PharmaciesControllerAdjustPharmacyStockErrors = {
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé
+     */
+    403: unknown;
+    /**
+     * Produit introuvable
+     */
+    404: unknown;
+    /**
+     * Stock physique inférieur au stock réservé
+     */
+    422: unknown;
+};
+
+export type PharmaciesControllerAdjustPharmacyStockResponses = {
+    200: PharmacyInventoryItemDto;
+};
+
+export type PharmaciesControllerAdjustPharmacyStockResponse = PharmaciesControllerAdjustPharmacyStockResponses[keyof PharmaciesControllerAdjustPharmacyStockResponses];
 
 export type AdminControllerGetDashboardData = {
     body?: never;

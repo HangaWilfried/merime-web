@@ -857,6 +857,414 @@
         ]
       }
     },
+    "/api/v1/pharmacies/{pharmacyId}/inventory": {
+      "get": {
+        "operationId": "PharmaciesController_listPharmacyInventory",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyInventoryListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé à cette officine ou officine non active"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Lister le catalogue local et l'état des stocks de l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      },
+      "post": {
+        "operationId": "PharmaciesController_addPharmacyInventoryItem",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPharmacyInventoryItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyInventoryItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données produit invalides"
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "404": {
+            "description": "Médicament introuvable"
+          },
+          "409": {
+            "description": "Déjà présent dans le catalogue local"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Ajouter un médicament du catalogue central à l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/{pharmacyId}/inventory/catalog-search": {
+      "get": {
+        "operationId": "PharmaciesController_searchCentralCatalogForPharmacy",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogSearchResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé à cette officine ou officine non active"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Rechercher dans le catalogue central les médicaments à ajouter à l’officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/{pharmacyId}/inventory/{itemId}": {
+      "get": {
+        "operationId": "PharmaciesController_getPharmacyInventoryItem",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyInventoryItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Produit introuvable"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Consulter un produit de l'inventaire local",
+        "tags": [
+          "Pharmacies"
+        ]
+      },
+      "patch": {
+        "operationId": "PharmaciesController_updatePharmacyInventoryItem",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePharmacyInventoryItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyInventoryItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "404": {
+            "description": "Produit introuvable"
+          },
+          "422": {
+            "description": "Stock physique inférieur au stock réservé"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Modifier les informations locales d'un produit (prix, stock, seuil, référence)",
+        "tags": [
+          "Pharmacies"
+        ]
+      },
+      "delete": {
+        "operationId": "PharmaciesController_removePharmacyInventoryItem",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Produit supprimé"
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "404": {
+            "description": "Produit introuvable"
+          },
+          "409": {
+            "description": "Réservations en cours sur ce produit"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Retirer un produit du catalogue local de l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/{pharmacyId}/inventory/{itemId}/stock": {
+      "patch": {
+        "operationId": "PharmaciesController_adjustPharmacyStock",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustPharmacyStockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyInventoryItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "404": {
+            "description": "Produit introuvable"
+          },
+          "422": {
+            "description": "Stock physique inférieur au stock réservé"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Ajuster le stock physique d'un produit",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminController_getDashboard",
@@ -2719,6 +3127,254 @@
         },
         "required": [
           "role"
+        ]
+      },
+      "PharmacyInventoryItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pharmacyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "brandName": {
+            "type": "string"
+          },
+          "dci": {
+            "type": "string"
+          },
+          "dosage": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string"
+          },
+          "laboratory": {
+            "type": "string"
+          },
+          "packaging": {
+            "type": "string"
+          },
+          "requiresPrescription": {
+            "type": "boolean"
+          },
+          "internalRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceFcfa": {
+            "type": "number",
+            "example": 2850
+          },
+          "quantityOnHand": {
+            "type": "number",
+            "example": 24
+          },
+          "quantityReserved": {
+            "type": "number",
+            "example": 2
+          },
+          "quantityAvailable": {
+            "type": "number",
+            "example": 22
+          },
+          "lowStockThreshold": {
+            "type": "number",
+            "example": 5
+          },
+          "stockStatus": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "LOW",
+              "OUT"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "pharmacyId",
+          "medicineId",
+          "brandName",
+          "dci",
+          "dosage",
+          "form",
+          "laboratory",
+          "packaging",
+          "requiresPrescription",
+          "internalRef",
+          "priceFcfa",
+          "quantityOnHand",
+          "quantityReserved",
+          "quantityAvailable",
+          "lowStockThreshold",
+          "stockStatus",
+          "updatedAt"
+        ]
+      },
+      "PharmacyInventoryListResponseDto": {
+        "type": "object",
+        "properties": {
+          "pharmacyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "total": {
+            "type": "number"
+          },
+          "lowStockCount": {
+            "type": "number"
+          },
+          "outOfStockCount": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PharmacyInventoryItemDto"
+            }
+          }
+        },
+        "required": [
+          "pharmacyId",
+          "total",
+          "lowStockCount",
+          "outOfStockCount",
+          "items"
+        ]
+      },
+      "CatalogMedicineOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "brandName": {
+            "type": "string"
+          },
+          "dci": {
+            "type": "string"
+          },
+          "dosage": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string"
+          },
+          "laboratory": {
+            "type": "string"
+          },
+          "packaging": {
+            "type": "string"
+          },
+          "requiresPrescription": {
+            "type": "boolean"
+          },
+          "alreadyInInventory": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "brandName",
+          "dci",
+          "dosage",
+          "form",
+          "laboratory",
+          "packaging",
+          "requiresPrescription",
+          "alreadyInInventory"
+        ]
+      },
+      "CatalogSearchResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogMedicineOptionDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AddPharmacyInventoryItemDto": {
+        "type": "object",
+        "properties": {
+          "medicineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "priceFcfa": {
+            "type": "number",
+            "example": 2850
+          },
+          "quantityOnHand": {
+            "type": "number",
+            "example": 24
+          },
+          "lowStockThreshold": {
+            "type": "number",
+            "example": 5,
+            "default": 5
+          },
+          "internalRef": {
+            "type": "string",
+            "example": "REF-AKW-018"
+          }
+        },
+        "required": [
+          "medicineId",
+          "priceFcfa",
+          "quantityOnHand"
+        ]
+      },
+      "UpdatePharmacyInventoryItemDto": {
+        "type": "object",
+        "properties": {
+          "priceFcfa": {
+            "type": "number",
+            "example": 2850
+          },
+          "quantityOnHand": {
+            "type": "number",
+            "example": 24
+          },
+          "lowStockThreshold": {
+            "type": "number",
+            "example": 5
+          },
+          "internalRef": {
+            "type": "string",
+            "nullable": true,
+            "example": "REF-AKW-018"
+          }
+        }
+      },
+      "AdjustPharmacyStockDto": {
+        "type": "object",
+        "properties": {
+          "quantityOnHand": {
+            "type": "number",
+            "example": 18
+          }
+        },
+        "required": [
+          "quantityOnHand"
         ]
       },
       "AdminDailyCountDto": {

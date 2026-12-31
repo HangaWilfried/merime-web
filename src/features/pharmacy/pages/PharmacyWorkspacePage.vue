@@ -225,11 +225,9 @@ function notifyComingSoon() {
           :aria-label="t('pharmacy.workspace.managementAriaLabel')"
           class="rounded-2xl bg-card border border-outline divide-y divide-outline overflow-hidden"
         >
-          <Button
-            type="button"
-            variant="ghost"
-            class="w-full h-auto min-h-14 rounded-none px-4 py-3 justify-between gap-3 text-left font-normal hover:bg-secondary"
-            @click="notifyComingSoon"
+          <RouterLink
+            :to="pharmacyId ? { name: 'pharmacy-catalog', params: { pharmacyId } } : { name: 'profile' }"
+            class="flex w-full min-h-14 items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-secondary"
           >
             <span class="flex items-center gap-3 min-w-0">
               <Pill class="size-5 text-primary shrink-0" aria-hidden="true" />
@@ -243,13 +241,11 @@ function notifyComingSoon() {
               </span>
               <ChevronRight class="size-[18px] text-muted-foreground" aria-hidden="true" />
             </span>
-          </Button>
+          </RouterLink>
 
-          <Button
-            type="button"
-            variant="ghost"
-            class="w-full h-auto min-h-14 rounded-none px-4 py-3 justify-between gap-3 text-left font-normal hover:bg-secondary"
-            @click="notifyComingSoon"
+          <RouterLink
+            :to="pharmacyId ? { name: 'pharmacy-stock', params: { pharmacyId } } : { name: 'profile' }"
+            class="flex w-full min-h-14 items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-secondary"
           >
             <span class="flex items-center gap-3 min-w-0">
               <Package class="size-5 text-primary shrink-0" aria-hidden="true" />
@@ -267,7 +263,7 @@ function notifyComingSoon() {
               </Badge>
               <ChevronRight class="size-[18px] text-muted-foreground" aria-hidden="true" />
             </span>
-          </Button>
+          </RouterLink>
 
           <Button
             type="button"
