@@ -35,6 +35,11 @@ async function mountWorkspacePage() {
         name: 'pharmacy-dossier',
         component: { template: '<div />' },
       },
+      {
+        path: '/pharmacie/:pharmacyId/horaires',
+        name: 'pharmacy-schedules',
+        component: { template: '<div />' },
+      },
     ],
   })
 

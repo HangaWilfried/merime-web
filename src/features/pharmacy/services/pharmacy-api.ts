@@ -2,17 +2,21 @@ import {
   pharmaciesControllerCreatePharmacy,
   pharmaciesControllerDeleteOnboardingDocument,
   pharmaciesControllerGetPharmacyDossier,
+  pharmaciesControllerGetPharmacySchedules,
   pharmaciesControllerGetPharmacyWorkspace,
   pharmaciesControllerPresignDocumentUpload,
   pharmaciesControllerUpdatePharmacyDocument,
+  pharmaciesControllerUpdatePharmacySchedules,
 } from '@/shared/api/generated/sdk.gen'
 import type {
   CreatePharmacyDocumentDto,
   CreatePharmacyDto,
   PharmacyDossierViewDto,
+  PharmacySchedulesResponseDto,
   PharmacyWorkspaceDto,
   PresignedPharmacyDocumentDto,
   PresignPharmacyDocumentDto,
+  UpdatePharmacySchedulesDto,
 } from '@/shared/api/generated/types.gen'
 import { uploadFileToPresignedUrl } from '@/shared/lib/s3-upload'
 
@@ -168,6 +172,56 @@ export async function updatePharmacyDocument(
         : status === 403
           ? 'forbidden'
           : status === 400 || status === 422
+            ? 'document-invalid'
+            : 'unavailable',
+    )
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function getPharmacySchedules(
+  pharmacyId: string,
+): Promise<PharmacySchedulesResponseDto> {
+  const result = await pharmaciesControllerGetPharmacySchedules({
+    path: { pharmacyId },
+  })
+  if (result.error !== undefined) {
+    const status = result.response?.status
+    throw new PharmacyError(
+      status === 401
+        ? 'unauthenticated'
+        : status === 403
+          ? 'forbidden'
+          : status === 400 || status === 404
+            ? 'not-found'
+            : 'unavailable',
+    )
+  }
+  if (!result.data) {
+    throw new PharmacyError('unavailable')
+  }
+  return result.data
+}
+
+export async function updatePharmacySchedules(
+  pharmacyId: string,
+  payload: UpdatePharmacySchedulesDto,
+): Promise<PharmacySchedulesResponseDto> {
+  const result = await pharmaciesControllerUpdatePharmacySchedules({
+    path: { pharmacyId },
+    body: payload,
+  })
+  if (result.error !== undefined) {
+    const status = result.response?.status
+    throw new PharmacyError(
+      status === 401
+        ? 'unauthenticated'
+        : status === 403
+          ? 'forbidden'
+          : status === 400
             ? 'document-invalid'
             : 'unavailable',
     )

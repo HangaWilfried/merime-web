@@ -530,6 +530,106 @@
         ]
       }
     },
+    "/api/v1/pharmacies/{pharmacyId}/schedules": {
+      "get": {
+        "operationId": "PharmaciesController_getPharmacySchedules",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacySchedulesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identifiant d'officine invalide"
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé à cette officine ou officine non active"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Consulter les horaires et créneaux de garde de l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      },
+      "put": {
+        "operationId": "PharmaciesController_updatePharmacySchedules",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePharmacySchedulesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacySchedulesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Créneaux horaires invalides"
+          },
+          "401": {
+            "description": "Session absente ou expirée"
+          },
+          "403": {
+            "description": "Accès refusé à cette officine ou rôle insuffisant"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Mettre à jour les horaires et créneaux de garde de l'officine",
+        "tags": [
+          "Pharmacies"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminController_getDashboard",
@@ -2205,6 +2305,82 @@
           "verifiedAt",
           "actionRequiredMessage",
           "documents"
+        ]
+      },
+      "PharmacyScheduleItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "REGULAR",
+              "GUARD"
+            ]
+          },
+          "dayOfWeek": {
+            "type": "string",
+            "enum": [
+              "MONDAY",
+              "TUESDAY",
+              "WEDNESDAY",
+              "THURSDAY",
+              "FRIDAY",
+              "SATURDAY",
+              "SUNDAY"
+            ]
+          },
+          "openTime": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "closeTime": {
+            "type": "string",
+            "example": "20:00"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "dayOfWeek",
+          "openTime",
+          "closeTime"
+        ]
+      },
+      "PharmacySchedulesResponseDto": {
+        "type": "object",
+        "properties": {
+          "pharmacyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "schedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PharmacyScheduleItemDto"
+            }
+          }
+        },
+        "required": [
+          "pharmacyId",
+          "schedules"
+        ]
+      },
+      "UpdatePharmacySchedulesDto": {
+        "type": "object",
+        "properties": {
+          "schedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreatePharmacyScheduleDto"
+            }
+          }
+        },
+        "required": [
+          "schedules"
         ]
       },
       "AdminDailyCountDto": {

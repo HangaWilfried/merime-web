@@ -270,6 +270,23 @@ export type PharmacyDossierViewDto = {
     documents: Array<PharmacyDossierDocumentDto>;
 };
 
+export type PharmacyScheduleItemDto = {
+    id: string;
+    type: 'REGULAR' | 'GUARD';
+    dayOfWeek: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+    openTime: string;
+    closeTime: string;
+};
+
+export type PharmacySchedulesResponseDto = {
+    pharmacyId: string;
+    schedules: Array<PharmacyScheduleItemDto>;
+};
+
+export type UpdatePharmacySchedulesDto = {
+    schedules: Array<CreatePharmacyScheduleDto>;
+};
+
 export type AdminDailyCountDto = {
     date: string;
     count: number;
@@ -796,6 +813,66 @@ export type PharmaciesControllerUpdatePharmacyDocumentResponses = {
 };
 
 export type PharmaciesControllerUpdatePharmacyDocumentResponse = PharmaciesControllerUpdatePharmacyDocumentResponses[keyof PharmaciesControllerUpdatePharmacyDocumentResponses];
+
+export type PharmaciesControllerGetPharmacySchedulesData = {
+    body?: never;
+    path: {
+        pharmacyId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/schedules';
+};
+
+export type PharmaciesControllerGetPharmacySchedulesErrors = {
+    /**
+     * Identifiant d'officine invalide
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé à cette officine ou officine non active
+     */
+    403: unknown;
+};
+
+export type PharmaciesControllerGetPharmacySchedulesResponses = {
+    200: PharmacySchedulesResponseDto;
+};
+
+export type PharmaciesControllerGetPharmacySchedulesResponse = PharmaciesControllerGetPharmacySchedulesResponses[keyof PharmaciesControllerGetPharmacySchedulesResponses];
+
+export type PharmaciesControllerUpdatePharmacySchedulesData = {
+    body: UpdatePharmacySchedulesDto;
+    path: {
+        pharmacyId: string;
+    };
+    query?: never;
+    url: '/api/v1/pharmacies/{pharmacyId}/schedules';
+};
+
+export type PharmaciesControllerUpdatePharmacySchedulesErrors = {
+    /**
+     * Créneaux horaires invalides
+     */
+    400: unknown;
+    /**
+     * Session absente ou expirée
+     */
+    401: unknown;
+    /**
+     * Accès refusé à cette officine ou rôle insuffisant
+     */
+    403: unknown;
+};
+
+export type PharmaciesControllerUpdatePharmacySchedulesResponses = {
+    200: PharmacySchedulesResponseDto;
+};
+
+export type PharmaciesControllerUpdatePharmacySchedulesResponse = PharmaciesControllerUpdatePharmacySchedulesResponses[keyof PharmaciesControllerUpdatePharmacySchedulesResponses];
 
 export type AdminControllerGetDashboardData = {
     body?: never;
