@@ -236,21 +236,21 @@ async function confirmLogout(): Promise<void> {
     <AlertDialog v-model:open="logoutDialogOpen">
       <AlertDialogContent class="max-w-sm rounded-3xl p-6">
         <AlertDialogHeader>
-          <AlertDialogTitle>{{ t('profile.logoutConfirm.title') }}</AlertDialogTitle>
+          <AlertDialogTitle>{{ t('profile.logoutConfirmTitle') }}</AlertDialogTitle>
           <AlertDialogDescription>
-            {{ t('profile.logoutConfirm.description') }}
+            {{ t('profile.logoutConfirmDescription') }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter class="gap-2 sm:gap-2">
           <AlertDialogCancel :disabled="loggingOut" class="rounded-full">
-            {{ t('profile.logoutConfirm.cancel') }}
+            {{ t('profile.logoutCancel') }}
           </AlertDialogCancel>
           <AlertDialogAction
             :disabled="loggingOut"
             class="rounded-full bg-error text-on-error hover:bg-error/90"
             @click="confirmLogout"
           >
-            {{ t('profile.logoutConfirm.confirm') }}
+            {{ t('profile.logoutConfirmAction') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
