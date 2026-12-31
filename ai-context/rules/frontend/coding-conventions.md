@@ -34,6 +34,11 @@
 - Éviter les commentaires dans le code; le code doit être auto-documenté.
 - Les commentaires sont réservés aux décisions non évidentes que le nommage ne peut pas exprimer.
 
+## Formulaires
+
+- Utiliser **VeeValidate** (`useForm`, `useField`) combiné avec **Yup** (`@vee-validate/yup`) pour la validation des formulaires.
+- Réutiliser les composants de formulaire partagés sous `src/shared/ui/` (`FormField`, `PhoneInput`, `PasswordInput`, `Input`, `Select`, `Combobox`) plutôt que de dupliquer le couple label + champ + message d'erreur.
+
 ## Erreurs
 
 - Afficher les erreurs API sans exposer de détails techniques sensibles.
