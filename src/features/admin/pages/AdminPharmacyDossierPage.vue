@@ -248,19 +248,35 @@ watch(
 async function retryDossier(): Promise<void> {
   await dossierQuery.refetch()
 }
+
+function goBack(): void {
+  const previousPath = typeof window !== 'undefined' ? window.history.state?.back : null
+  if (typeof previousPath === 'string' && previousPath.startsWith('/admin')) {
+    router.back()
+    return
+  }
+  const fallbackRoute =
+    dossier.value?.status === 'ACTIVE' || dossier.value?.status === 'SUSPENDED'
+      ? 'admin-pharmacies'
+      : 'admin-pending-pharmacies'
+  void router.push({ name: fallbackRoute })
+}
 </script>
 
 <template>
   <AppShell :title="dossier?.name ?? t('admin.pending.title')" :nav-items="navItems" :user="headerUser">
     <template #header>
       <div class="flex min-w-0 items-center gap-2">
-        <RouterLink
-          :to="{ name: 'admin-pending-pharmacies' }"
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
           :aria-label="t('admin.dossier.back')"
-          class="-ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
+          class="-ml-2 size-11 shrink-0 rounded-full text-foreground"
+          @click="goBack"
         >
           <ArrowLeft class="size-5" aria-hidden="true" />
-        </RouterLink>
+        </Button>
         <h1 class="truncate text-base font-semibold text-foreground lg:text-lg">
           {{ dossier?.name ?? t('admin.pending.title') }}
         </h1>

@@ -25,15 +25,17 @@ export function useAdminNavItems(): ComputedRef<AppNavItem[]> {
     {
       id: 'admin-pharmacies',
       label: t('admin.nav.pharmacies'),
-      to: { name: 'admin-dashboard' },
+      to: { name: 'admin-pharmacies' },
       icon: Cross,
+      activeNames: ['admin-pharmacies', 'admin-pharmacy-detail'],
     },
     {
       id: 'admin-catalog',
       label: t('admin.nav.catalog'),
-      to: { name: 'admin-dashboard' },
+      to: { name: 'admin-catalog' },
       icon: Pill,
       activeStyle: 'stroke',
+      activeNames: ['admin-catalog', 'admin-catalog-create', 'admin-catalog-detail', 'admin-catalog-edit'],
     },
   ])
 }
