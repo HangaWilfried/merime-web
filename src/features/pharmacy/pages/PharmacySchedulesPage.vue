@@ -17,9 +17,9 @@ import {
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
-import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { StatusToast } from '@/shared/ui/toast'
+import { TimePicker } from '@/shared/ui/time-picker'
 import {
   getPharmacySchedules,
   PharmacyError,
@@ -477,23 +477,13 @@ function saveAllSchedules() {
                 <Label :for="`slot-${idx}-start`">
                   {{ t('pharmacy.schedules.sheetStartLabel') }}
                 </Label>
-                <Input
-                  :id="`slot-${idx}-start`"
-                  v-model="slot.openTime"
-                  type="time"
-                  class="min-h-12 rounded-2xl tabular-nums"
-                />
+                <TimePicker :id="`slot-${idx}-start`" v-model="slot.openTime" />
               </div>
               <div class="flex flex-col gap-1">
                 <Label :for="`slot-${idx}-end`">
                   {{ t('pharmacy.schedules.sheetEndLabel') }}
                 </Label>
-                <Input
-                  :id="`slot-${idx}-end`"
-                  v-model="slot.closeTime"
-                  type="time"
-                  class="min-h-12 rounded-2xl tabular-nums"
-                />
+                <TimePicker :id="`slot-${idx}-end`" v-model="slot.closeTime" />
               </div>
             </div>
 
