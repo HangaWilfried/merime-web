@@ -125,7 +125,7 @@ describe('PharmacyStockPage', () => {
     expect(adjustBtn).toBeDefined()
     await adjustBtn?.trigger('click')
 
-    expect(wrapper.text()).toContain('Modifier le stock')
+    expect(wrapper.text()).toContain('Quantité en stock')
     expect(wrapper.text()).toContain('Minimum autorisé : 4 (stock réservé)')
 
     const incrementBtn = wrapper.find('button[aria-label="Augmenter le stock physique"]')

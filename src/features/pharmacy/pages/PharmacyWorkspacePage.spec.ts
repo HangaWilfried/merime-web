@@ -125,6 +125,7 @@ describe('PharmacyWorkspacePage', () => {
     expect(wrapper.text()).toContain('9 alertes')
     expect(wrapper.text()).toContain('08:00–20:00')
     expect(wrapper.text()).toContain('3')
+    expect(wrapper.text()).not.toContain('Réservations à traiter')
     expect(wrapper.find('nav[aria-label="Navigation mobile"]').exists()).toBe(false)
   })
 

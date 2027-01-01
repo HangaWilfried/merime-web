@@ -107,16 +107,27 @@ describe('PatientHomePage', () => {
       ],
     })
 
+    const openFiltersBtn = wrapper.find('button[aria-label="Ouvrir les filtres"]')
+    expect(openFiltersBtn.exists()).toBe(true)
+    await openFiltersBtn.trigger('click')
+    await flushPromises()
+
     const guardChip = wrapper
       .findAll('button')
-      .find((b) => b.text().includes('De garde uniquement'))
+      .find((b) => b.text().trim() === 'De garde')
     expect(guardChip).toBeDefined()
     await guardChip?.trigger('click')
+
+    const applyBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().trim() === 'Appliquer')
+    expect(applyBtn).toBeDefined()
+    await applyBtn?.trigger('click')
     await flushPromises()
 
     expect(wrapper.text()).toContain('Doliprane 1000 mg')
     expect(wrapper.text()).toContain("Pharmacie d'Akwa")
-    expect(wrapper.text()).toContain('14 disponible(s)')
+    expect(wrapper.text()).toContain('En stock')
     expect(mockedSearch).toHaveBeenLastCalledWith(
       expect.objectContaining({ guardOnly: true }),
     )

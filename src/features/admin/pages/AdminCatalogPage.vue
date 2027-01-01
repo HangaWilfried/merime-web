@@ -126,13 +126,13 @@ async function retryList(): Promise<void> {
     <div class="mx-auto flex w-full max-w-[390px] flex-1 flex-col gap-4 lg:max-w-3xl" aria-live="polite">
       <!-- Recherche -->
       <div class="relative flex items-center">
-        <Search class="pointer-events-none absolute left-4 size-5 text-primary" aria-hidden="true" />
+        <Search class="pointer-events-none absolute left-3.5 size-4 text-primary" aria-hidden="true" />
         <Input
           v-model="searchInput"
           type="search"
           :placeholder="t('admin.catalog.searchPlaceholder')"
           :aria-label="t('admin.catalog.searchLabel')"
-          class="h-12 rounded-full bg-card pl-11 pr-4 shadow-xs"
+          class="h-11 min-h-0 rounded-full bg-card py-2 pl-10 pr-4 text-sm shadow-xs"
         />
       </div>
 

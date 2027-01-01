@@ -96,7 +96,7 @@ describe('PatientReservationsPage', () => {
 
     const { wrapper } = await mountReservationsPage()
     expect(wrapper.text()).toContain('Doliprane 1000 mg')
-    expect(wrapper.text()).toContain('742-910')
-    expect(wrapper.text()).toContain('Prête au comptoir')
+    expect(wrapper.text()).toContain('Code 742-910')
+    expect(wrapper.text()).toContain('En cours')
   })
 })

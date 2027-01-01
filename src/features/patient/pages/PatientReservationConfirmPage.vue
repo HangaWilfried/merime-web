@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { AlertTriangle, ArrowLeft, Clock, Minus, Plus } from '@lucide/vue'
+import { ArrowLeft, Loader2, Minus, Plus } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getSession, setPostAuthRedirect } from '@/features/auth'
-import { Badge, Button, Card, Input, Label } from '@/shared/ui'
+import { Button, Card } from '@/shared/ui'
 import {
   createPatientReservation,
   getPublicPharmacyDetail,
@@ -21,8 +21,7 @@ const pharmacyId = computed(() => String(route.params.pharmacyId ?? ''))
 const inventoryItemId = computed(() => String(route.params.inventoryItemId ?? ''))
 
 const quantity = ref(1)
-const notes = ref('')
-const submitError = ref<string | null>(null)
+const errorState = ref<'stock' | 'generic' | null>(null)
 
 const sessionQuery = useQuery({
   queryKey: ['auth-session'],
@@ -55,10 +54,9 @@ const reserveMutation = useMutation({
       pharmacyId: pharmacyId.value,
       inventoryItemId: inventoryItemId.value,
       quantity: quantity.value,
-      notes: notes.value.trim() || undefined,
     }),
   onSuccess: async (created) => {
-    submitError.value = null
+    errorState.value = null
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['patient-reservations'] }),
       queryClient.invalidateQueries({ queryKey: ['patient-medicines'] }),
@@ -77,11 +75,11 @@ const reserveMutation = useMutation({
         return
       }
       if (error.reason === 'conflict') {
-        submitError.value = t('patient.reserve.insufficientStock')
+        errorState.value = 'stock'
         return
       }
     }
-    submitError.value = t('patient.reserve.unavailableError')
+    errorState.value = 'generic'
   },
 })
 
@@ -104,108 +102,117 @@ function goToRegister() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-background flex flex-col">
-    <header class="sticky top-0 z-20 border-b border-border bg-surface">
-      <div class="mx-auto max-w-2xl px-4 py-3 flex items-center gap-3">
-        <RouterLink
-          :to="pharmacyId ? { name: 'patient-pharmacy', params: { pharmacyId } } : { name: 'patient-home' }"
-          class="inline-flex size-10 items-center justify-center rounded-lg text-foreground hover:bg-secondary transition-colors shrink-0"
-          :aria-label="t('patient.reserve.backToPharmacy')"
-        >
-          <ArrowLeft class="size-5" aria-hidden="true" />
-        </RouterLink>
-        <h1 class="font-display text-lg font-bold text-foreground truncate">
-          {{ t('patient.reserve.title') }}
-        </h1>
-      </div>
+  <div class="relative mx-auto flex min-h-screen w-full max-w-[390px] flex-col bg-background lg:max-w-2xl">
+    <!-- Arrière-plan Fiche Pharmacie -->
+    <header class="sticky top-0 z-20 flex items-center gap-2 bg-background px-4 py-2">
+      <RouterLink
+        :to="pharmacyId ? { name: 'patient-pharmacy', params: { pharmacyId } } : { name: 'patient-home' }"
+        :aria-label="t('patient.reserve.backToPharmacy')"
+        class="-ml-2 inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary"
+      >
+        <ArrowLeft class="size-6" aria-hidden="true" />
+      </RouterLink>
+      <h1 class="truncate text-xl font-semibold text-foreground">
+        {{ pharmacyQuery.data.value?.name ?? t('patient.reserve.title') }}
+      </h1>
     </header>
 
-    <main class="flex-1 mx-auto w-full max-w-2xl px-4 py-4 space-y-4">
+    <main class="flex flex-1 flex-col justify-end px-4 pb-6 pt-4">
       <div v-if="pharmacyQuery.isPending.value" class="py-12 text-center text-sm text-muted-foreground">
         {{ t('patient.pharmacyDetail.loading') }}
       </div>
 
-      <Card v-else-if="!selectedOffer || !pharmacyQuery.data.value" class="p-6 text-center text-sm text-destructive">
+      <Card
+        v-else-if="!selectedOffer || !pharmacyQuery.data.value"
+        class="rounded-2xl border border-border bg-card p-6 text-center text-sm text-destructive shadow-none"
+      >
         {{ t('patient.pharmacyDetail.notFound') }}
       </Card>
 
-      <template v-else>
-        <Card class="p-4 space-y-3">
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0 space-y-1">
-              <h2 class="font-semibold text-base text-foreground">
-                {{ selectedOffer.brandName }}
-              </h2>
-              <p class="text-xs text-muted-foreground">
-                {{ selectedOffer.dci }} · {{ selectedOffer.packaging }}
-              </p>
-              <p class="text-xs text-muted-foreground">
-                {{ pharmacyQuery.data.value.name }} · {{ pharmacyQuery.data.value.neighborhood }}
-              </p>
-            </div>
-            <Badge variant="secondary" class="shrink-0">
-              {{ t('patient.reserve.counterPaymentBadge') }}
-            </Badge>
-          </div>
-
-          <p class="text-xs text-muted-foreground">
-            {{ t('patient.reserve.counterPaymentHint') }}
+      <!-- Sheet Connexion requise -->
+      <section
+        v-else-if="!isAuthenticated && !sessionQuery.isPending.value"
+        class="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 shadow-sm"
+      >
+        <div class="flex flex-col gap-2">
+          <h2 class="text-xl font-semibold text-foreground">
+            {{ t('patient.reserve.loginRequiredTitle') }}
+          </h2>
+          <p class="text-sm text-muted-foreground">
+            {{ t('patient.reserve.loginRequiredDescription') }}
           </p>
+        </div>
 
-          <p class="flex items-center gap-1.5 text-xs font-medium text-primary">
-            <Clock class="size-3.5 shrink-0" aria-hidden="true" />
-            <span>{{ t('patient.reserve.validityHint') }}</span>
-          </p>
-        </Card>
+        <div class="flex flex-col gap-2">
+          <Button type="button" class="min-h-12 w-full rounded-full text-sm font-semibold" @click="goToLogin">
+            {{ t('patient.reserve.loginButton') }}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            class="min-h-12 w-full rounded-full text-sm font-semibold text-primary hover:bg-primary-container"
+            @click="goToRegister"
+          >
+            {{ t('patient.reserve.registerButton') }}
+          </Button>
+        </div>
+      </section>
 
-        <Card
-          v-if="selectedOffer.requiresPrescription"
-          class="p-4 border-warning/40 bg-warning/10 flex items-start gap-2.5 text-xs text-foreground"
-        >
-          <AlertTriangle class="size-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{{ t('patient.reserve.prescriptionWarning') }}</span>
-        </Card>
+      <!-- Sheet Confirmer la réservation (Stitch) -->
+      <section
+        v-else
+        class="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 shadow-sm"
+      >
+        <div v-if="errorState === 'stock'" class="flex flex-col gap-5">
+          <h2 class="text-xl font-semibold text-foreground">
+            {{ t('patient.reserve.insufficientStock') }}
+          </h2>
+          <RouterLink
+            :to="{ name: 'patient-home' }"
+            class="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground"
+          >
+            {{ t('patient.reserve.otherPharmacies') }}
+          </RouterLink>
+        </div>
 
-        <Card v-if="!isAuthenticated && !sessionQuery.isPending.value" class="p-5 space-y-4">
-          <div class="space-y-1">
-            <h2 class="font-semibold text-base text-foreground">
-              {{ t('patient.reserve.loginRequiredTitle') }}
-            </h2>
-            <p class="text-sm text-muted-foreground">
-              {{ t('patient.reserve.loginRequiredDescription') }}
+        <template v-else>
+          <h2 class="text-xl font-semibold text-foreground">
+            {{ t('patient.reserve.title') }}
+          </h2>
+
+          <div class="flex flex-col gap-2 rounded-2xl bg-secondary p-4">
+            <p class="text-sm text-foreground tabular-nums">
+              {{ selectedOffer.brandName }} · ×{{ quantity }}
+            </p>
+            <p class="text-sm font-semibold text-foreground tabular-nums">
+              {{ t('patient.reserve.dueAtCounterSummary', { amount: formatPrice(totalFcfa) }) }}
             </p>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <Button type="button" variant="outline" @click="goToRegister">
-              {{ t('patient.reserve.registerButton') }}
-            </Button>
-            <Button type="button" @click="goToLogin">
-              {{ t('patient.reserve.loginButton') }}
-            </Button>
-          </div>
-        </Card>
 
-        <Card v-else class="p-4 space-y-4">
-          <div class="flex items-center justify-between gap-4">
-            <Label>{{ t('patient.reserve.quantityLabel') }}</Label>
-            <div class="flex items-center gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-sm font-semibold text-foreground">
+              {{ t('patient.reserve.quantityLabel') }}
+            </span>
+            <div class="inline-flex items-center gap-1 rounded-full bg-secondary p-1">
               <Button
                 type="button"
+                variant="ghost"
                 size="icon"
-                variant="outline"
-                class="size-9 rounded-full"
                 :disabled="quantity <= 1"
+                :aria-label="t('patient.pharmacyDetail.decreaseQuantity')"
+                class="min-h-10 min-w-10 rounded-full bg-card text-foreground hover:bg-primary-container"
                 @click="quantity = Math.max(1, quantity - 1)"
               >
                 <Minus class="size-4" aria-hidden="true" />
               </Button>
-              <span class="min-w-6 text-center font-bold tabular-nums">{{ quantity }}</span>
+              <span class="w-8 text-center text-sm font-semibold tabular-nums">{{ quantity }}</span>
               <Button
                 type="button"
+                variant="ghost"
                 size="icon"
-                variant="outline"
-                class="size-9 rounded-full"
                 :disabled="quantity >= selectedOffer.quantityAvailable"
+                :aria-label="t('patient.pharmacyDetail.increaseQuantity')"
+                class="min-h-10 min-w-10 rounded-full bg-card text-foreground hover:bg-primary-container"
                 @click="quantity = Math.min(selectedOffer.quantityAvailable, quantity + 1)"
               >
                 <Plus class="size-4" aria-hidden="true" />
@@ -213,49 +220,33 @@ function goToRegister() {
             </div>
           </div>
 
-          <div class="space-y-1.5">
-            <Label for="reserve-notes">{{ t('patient.reserve.notesLabel') }}</Label>
-            <Input
-              id="reserve-notes"
-              v-model="notes"
-              type="text"
-              :placeholder="t('patient.reserve.notesPlaceholder')"
-            />
-          </div>
-
-          <div class="pt-3 border-t border-border space-y-1.5 text-sm">
-            <div class="flex items-center justify-between">
-              <span class="text-muted-foreground">{{ t('patient.reserve.unitPriceLabel') }}</span>
-              <span class="tabular-nums">{{ formatPrice(selectedOffer.priceFcfa) }}</span>
-            </div>
-            <div class="flex items-center justify-between font-bold text-foreground">
-              <span>{{ t('patient.reserve.totalLabel') }}</span>
-              <span class="text-primary tabular-nums">{{ formatPrice(totalFcfa) }}</span>
-            </div>
-          </div>
-
-          <p v-if="submitError" class="text-sm text-destructive">
-            {{ submitError }}
+          <p v-if="errorState === 'generic'" class="text-sm text-destructive" role="alert">
+            {{ t('patient.reserve.unavailableError') }}
           </p>
-        </Card>
-      </template>
-    </main>
 
-    <footer v-if="selectedOffer && isAuthenticated" class="sticky bottom-0 z-20 border-t border-border bg-surface">
-      <div class="mx-auto max-w-2xl px-4 py-3">
-        <Button
-          type="button"
-          class="w-full h-11 rounded-xl"
-          :disabled="reserveMutation.isPending.value"
-          @click="reserveMutation.mutate()"
-        >
-          {{
-            reserveMutation.isPending.value
-              ? t('patient.reserve.confirming')
-              : t('patient.reserve.confirmButton')
-          }}
-        </Button>
-      </div>
-    </footer>
+          <div class="grid grid-cols-2 gap-3">
+            <RouterLink
+              :to="pharmacyId ? { name: 'patient-pharmacy', params: { pharmacyId } } : { name: 'patient-home' }"
+              class="inline-flex min-h-12 items-center justify-center rounded-full bg-secondary px-4 text-sm font-semibold text-primary hover:bg-primary-container"
+            >
+              {{ t('patient.reserve.cancelButton') }}
+            </RouterLink>
+            <Button
+              type="button"
+              class="min-h-12 gap-2 rounded-full text-sm font-semibold"
+              :disabled="reserveMutation.isPending.value"
+              @click="reserveMutation.mutate()"
+            >
+              <Loader2
+                v-if="reserveMutation.isPending.value"
+                class="size-4 animate-spin"
+                aria-hidden="true"
+              />
+              <span>{{ t('patient.reserve.confirmButton') }}</span>
+            </Button>
+          </div>
+        </template>
+      </section>
+    </main>
   </div>
 </template>

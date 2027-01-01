@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { ArrowLeft, MoreVertical, Package, Pencil, Plus, Search, Trash2 } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ArrowLeft, MoreVertical, Package, Pill, Plus, Search } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -14,7 +14,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  Badge,
   Button,
   Card,
   Input,
@@ -110,16 +109,21 @@ function formatPrice(value: number): string {
   })
 }
 
-function stockBadgeVariant(status: PharmacyInventoryItemDto['stockStatus']) {
-  if (status === 'AVAILABLE') return 'success'
-  if (status === 'LOW') return 'warning'
-  return 'destructive'
+function stockPillClasses(status: PharmacyInventoryItemDto['stockStatus']): string {
+  if (status === 'AVAILABLE') {
+    return 'bg-success-container text-success'
+  }
+  if (status === 'LOW') {
+    return 'bg-warning-container text-on-warning-container'
+  }
+  return 'bg-destructive/15 text-destructive'
 }
 
-function stockBadgeLabel(status: PharmacyInventoryItemDto['stockStatus']) {
-  if (status === 'AVAILABLE') return t('pharmacy.catalog.stockStatus.available')
-  if (status === 'LOW') return t('pharmacy.catalog.stockStatus.low')
-  return t('pharmacy.catalog.stockStatus.out')
+function stockPillLabel(item: PharmacyInventoryItemDto): string {
+  if (item.stockStatus === 'OUT') {
+    return t('pharmacy.catalog.stockStatus.out')
+  }
+  return t('pharmacy.catalog.stockStatus.inStockCount', { count: item.quantityAvailable })
 }
 
 function toggleMenu(itemId: string) {
@@ -143,36 +147,41 @@ const errorCode = computed(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-background flex flex-col">
-    <header class="sticky top-0 z-20 border-b border-border bg-surface">
-      <div class="mx-auto max-w-2xl px-4 py-3 flex items-center gap-3">
-        <RouterLink
-          :to="pharmacyId ? { name: 'pharmacy-workspace', params: { pharmacyId } } : { name: 'profile' }"
-          class="inline-flex size-10 items-center justify-center rounded-lg text-foreground hover:bg-secondary transition-colors shrink-0"
-          :aria-label="t('pharmacy.catalog.backToWorkspace')"
+  <div
+    class="mx-auto flex min-h-screen w-full max-w-[390px] flex-col bg-background lg:max-w-2xl"
+    @click="openMenuItemId = null"
+  >
+    <!-- Top App Bar Stitch -->
+    <header class="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/95 px-4 py-3">
+      <RouterLink
+        :to="pharmacyId ? { name: 'pharmacy-workspace', params: { pharmacyId } } : { name: 'profile' }"
+        :aria-label="t('pharmacy.catalog.backToWorkspace')"
+        class="-ml-2 inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <ArrowLeft class="size-6" aria-hidden="true" />
+      </RouterLink>
+      <div class="flex min-w-0 flex-col">
+        <h1 class="truncate text-base font-semibold text-foreground">
+          {{ t('pharmacy.catalog.title') }}
+        </h1>
+        <span
+          v-if="catalogQuery.data.value"
+          class="truncate text-xs text-muted-foreground tabular-nums"
         >
-          <ArrowLeft class="size-5" aria-hidden="true" />
-        </RouterLink>
-        <div class="min-w-0 flex-1">
-          <h1 class="font-display text-lg font-bold text-foreground truncate">
-            {{ t('pharmacy.catalog.title') }}
-          </h1>
-          <p v-if="catalogQuery.data.value" class="text-xs text-muted-foreground">
-            {{ t('pharmacy.catalog.summaryCount', { total: catalogQuery.data.value.total }) }}
-            <span v-if="catalogQuery.data.value.lowStockCount > 0">
-              · {{ t('pharmacy.catalog.summaryLowStock', { count: catalogQuery.data.value.lowStockCount }) }}
-            </span>
-          </p>
-        </div>
+          {{ t('pharmacy.catalog.summaryCount', { total: catalogQuery.data.value.total }) }}
+        </span>
       </div>
     </header>
 
-    <main class="flex-1 mx-auto w-full max-w-2xl px-4 py-4 space-y-4">
+    <main class="flex flex-1 flex-col gap-3 px-4 py-4">
       <div v-if="catalogQuery.isPending.value" class="py-12 text-center text-sm text-muted-foreground">
         {{ t('pharmacy.catalog.loading') }}
       </div>
 
-      <Card v-else-if="catalogQuery.isError.value" class="p-6 text-center space-y-3">
+      <Card
+        v-else-if="catalogQuery.isError.value"
+        class="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card p-6 text-center shadow-none"
+      >
         <p class="text-sm text-destructive">
           {{
             errorCode === 'forbidden'
@@ -180,49 +189,66 @@ const errorCode = computed(() => {
               : t('pharmacy.catalog.unavailableError')
           }}
         </p>
-        <Button type="button" variant="outline" @click="catalogQuery.refetch()">
+        <Button type="button" variant="outline" class="min-h-12 rounded-full px-6" @click="catalogQuery.refetch()">
           {{ t('pharmacy.catalog.retry') }}
         </Button>
       </Card>
 
       <template v-else>
-        <div class="space-y-3">
-          <div class="relative">
-            <Search
-              class="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <Input
-              v-model="searchQuery"
-              type="search"
-              class="pl-9"
-              :placeholder="t('pharmacy.catalog.searchPlaceholder')"
-              :aria-label="t('pharmacy.catalog.searchPlaceholder')"
-            />
-          </div>
+        <!-- Recherche pilule Stitch -->
+        <form
+          role="search"
+          class="flex min-h-[56px] w-full items-center rounded-full border border-border bg-card px-4 shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
+          @submit.prevent
+        >
+          <Search class="mr-2 size-5 shrink-0 text-primary" aria-hidden="true" />
+          <Input
+            id="product-search"
+            v-model="searchQuery"
+            type="search"
+            class="h-auto w-full min-w-0 border-0 bg-transparent p-0 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0"
+            :placeholder="t('pharmacy.catalog.searchPlaceholder')"
+            :aria-label="t('pharmacy.catalog.searchPlaceholder')"
+          />
+        </form>
 
-          <div class="flex items-center gap-2 overflow-x-auto pb-1">
-            <Button
-              v-for="option in filterOptions"
-              :key="option.key"
-              type="button"
-              size="sm"
-              :variant="activeFilter === option.key ? 'default' : 'outline'"
-              class="shrink-0 rounded-full"
-              @click="activeFilter = option.key"
-            >
-              {{ option.label }}
-            </Button>
-          </div>
+        <!-- Filtres de disponibilité Stitch -->
+        <div
+          role="tablist"
+          :aria-label="t('pharmacy.catalog.title')"
+          class="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1"
+        >
+          <Button
+            v-for="option in filterOptions"
+            :key="option.key"
+            type="button"
+            variant="ghost"
+            :aria-pressed="activeFilter === option.key"
+            :class="[
+              'min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-semibold',
+              activeFilter === option.key
+                ? 'bg-primary-container text-on-primary-container hover:bg-primary-container'
+                : 'border border-border bg-card text-muted-foreground hover:bg-secondary',
+            ]"
+            @click="activeFilter = option.key"
+          >
+            {{ option.label }}
+          </Button>
         </div>
 
-        <Card v-if="actionError" class="p-3 border-destructive/40 bg-destructive/5 text-sm text-destructive">
+        <Card
+          v-if="actionError"
+          class="rounded-2xl border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive shadow-none"
+        >
           {{ actionError }}
         </Card>
 
-        <Card v-if="filteredItems.length === 0" class="p-8 text-center space-y-2">
-          <Package class="size-8 mx-auto text-muted-foreground" aria-hidden="true" />
-          <p class="font-medium text-foreground">
+        <Card
+          v-if="filteredItems.length === 0"
+          class="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-8 text-center shadow-none"
+        >
+          <Package class="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
+          <p class="font-semibold text-foreground">
             {{ t('pharmacy.catalog.emptyTitle') }}
           </p>
           <p class="text-sm text-muted-foreground">
@@ -234,116 +260,107 @@ const errorCode = computed(() => {
           </p>
         </Card>
 
-        <ul v-else class="space-y-3">
-          <li v-for="item in filteredItems" :key="item.id">
-            <Card class="p-4 space-y-3 relative">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0 flex-1 space-y-1">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <Badge :variant="item.requiresPrescription ? 'warning' : 'secondary'">
-                      {{
-                        item.requiresPrescription
-                          ? t('pharmacy.catalog.prescriptionBadge')
-                          : t('pharmacy.catalog.otcBadge')
-                      }}
-                    </Badge>
-                    <span v-if="item.internalRef" class="text-xs text-muted-foreground font-mono">
-                      {{ t('pharmacy.catalog.internalRefPrefix', { ref: item.internalRef }) }}
-                    </span>
-                  </div>
-                  <h2 class="font-semibold text-base text-foreground truncate">
-                    {{ item.brandName }}
-                  </h2>
-                  <p class="text-sm text-muted-foreground truncate">
-                    {{ item.dci }} · {{ item.packaging }}
-                  </p>
-                </div>
-
-                <div class="relative shrink-0">
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    :aria-label="t('pharmacy.catalog.actions.openMenu')"
-                    @click="toggleMenu(item.id)"
-                  >
-                    <MoreVertical class="size-4" aria-hidden="true" />
-                  </Button>
-
-                  <div
-                    v-if="openMenuItemId === item.id"
-                    class="absolute right-0 mt-1 w-48 rounded-lg border border-border bg-surface shadow-lg py-1 z-30"
-                  >
-                    <RouterLink
-                      :to="pharmacyId ? { name: 'pharmacy-catalog-edit', params: { pharmacyId, itemId: item.id } } : { name: 'profile' }"
-                      class="block w-full px-3 py-2 text-sm text-foreground hover:bg-secondary text-left"
-                      @click="openMenuItemId = null"
-                    >
-                      {{ t('pharmacy.catalog.actions.editInventory') }}
-                    </RouterLink>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      class="w-full justify-start rounded-none px-3 py-2 h-auto text-sm text-destructive hover:text-destructive hover:bg-destructive/10"
-                      @click="promptDelete(item)"
-                    >
-                      {{ t('pharmacy.catalog.actions.deleteItem') }}
-                    </Button>
-                  </div>
-                </div>
+        <!-- Liste de l'inventaire officine (Stitch Catalogue produits) -->
+        <section v-else :aria-label="t('pharmacy.catalog.title')" class="flex flex-col gap-2.5">
+          <article
+            v-for="item in filteredItems"
+            :key="item.id"
+            class="relative flex flex-col gap-1 rounded-2xl border border-border bg-card p-4"
+          >
+            <div class="flex min-h-[32px] items-center justify-between gap-2">
+              <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                <span
+                  v-if="item.requiresPrescription"
+                  class="inline-flex shrink-0 items-center rounded-full bg-warning-container px-2 py-0.5 text-xs font-semibold text-on-warning-container"
+                >
+                  {{ t('pharmacy.catalog.prescriptionBadge') }}
+                </span>
+                <span
+                  v-if="item.internalRef"
+                  class="text-xs font-semibold text-muted-foreground tabular-nums"
+                >
+                  {{ item.internalRef }}
+                </span>
               </div>
 
-              <div class="flex items-center justify-between gap-3 pt-2 border-t border-border">
-                <span class="font-semibold text-foreground tabular-nums">
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                :aria-label="t('pharmacy.catalog.actions.openMenu')"
+                :aria-expanded="openMenuItemId === item.id"
+                :class="[
+                  '-my-2 -mr-2 min-h-12 min-w-12 shrink-0 rounded-full hover:bg-secondary',
+                  openMenuItemId === item.id ? 'bg-secondary text-foreground' : 'text-muted-foreground',
+                ]"
+                @click.stop="toggleMenu(item.id)"
+              >
+                <MoreVertical class="size-5" aria-hidden="true" />
+              </Button>
+            </div>
+
+            <RouterLink
+              :to="pharmacyId ? { name: 'pharmacy-catalog-edit', params: { pharmacyId, itemId: item.id } } : { name: 'profile' }"
+              class="flex flex-col gap-1 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <h2 class="break-words text-sm font-semibold text-foreground">
+                {{ item.brandName }}
+              </h2>
+              <p class="break-words text-xs text-muted-foreground">
+                <span class="font-medium text-primary">{{ item.dci }}</span> · {{ item.packaging }}
+              </p>
+              <div class="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                <span class="text-sm font-semibold text-foreground tabular-nums">
                   {{ formatPrice(item.priceFcfa) }}
                 </span>
-                <Badge :variant="stockBadgeVariant(item.stockStatus)">
-                  {{ stockBadgeLabel(item.stockStatus) }}
-                </Badge>
+                <span
+                  :class="[
+                    'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
+                    stockPillClasses(item.stockStatus),
+                  ]"
+                >
+                  {{ stockPillLabel(item) }}
+                </span>
               </div>
+            </RouterLink>
 
-              <div class="grid grid-cols-3 gap-2 rounded-lg bg-secondary/50 px-3 py-2 text-xs">
-                <div>
-                  <span class="block text-muted-foreground">
-                    {{ t('pharmacy.catalog.quantities.onHand') }}
-                  </span>
-                  <span class="font-semibold text-foreground tabular-nums">
-                    {{ item.quantityOnHand }}
-                  </span>
-                </div>
-                <div>
-                  <span class="block text-muted-foreground">
-                    {{ t('pharmacy.catalog.quantities.reserved') }}
-                  </span>
-                  <span class="font-semibold text-foreground tabular-nums">
-                    {{ item.quantityReserved }}
-                  </span>
-                </div>
-                <div>
-                  <span class="block text-muted-foreground">
-                    {{ t('pharmacy.catalog.quantities.available') }}
-                  </span>
-                  <span class="font-semibold text-primary tabular-nums">
-                    {{ item.quantityAvailable }}
-                  </span>
-                </div>
-              </div>
-            </Card>
-          </li>
-        </ul>
+            <div
+              v-if="openMenuItemId === item.id"
+              class="absolute right-4 top-12 z-30 flex w-52 flex-col rounded-2xl border border-border bg-card py-1 shadow-lg"
+              @click.stop
+            >
+              <RouterLink
+                :to="pharmacyId ? { name: 'pharmacy-catalog-edit', params: { pharmacyId, itemId: item.id } } : { name: 'profile' }"
+                class="flex min-h-[44px] w-full items-center gap-2 px-4 text-left text-sm text-foreground hover:bg-secondary"
+                @click="openMenuItemId = null"
+              >
+                <Pencil class="size-4 text-muted-foreground" aria-hidden="true" />
+                <span>{{ t('pharmacy.catalog.actions.editInventory') }}</span>
+              </RouterLink>
+              <Button
+                type="button"
+                variant="ghost"
+                class="min-h-[44px] w-full justify-start gap-2 rounded-none px-4 text-sm text-destructive hover:bg-destructive/10 hover:text-destructive"
+                @click="promptDelete(item)"
+              >
+                <Trash2 class="size-4" aria-hidden="true" />
+                <span>{{ t('pharmacy.catalog.actions.deleteItem') }}</span>
+              </Button>
+            </div>
+          </article>
+        </section>
       </template>
     </main>
 
-    <footer class="sticky bottom-0 z-20 border-t border-border bg-surface">
-      <div class="mx-auto max-w-2xl px-4 py-3">
-        <RouterLink
-          :to="pharmacyId ? { name: 'pharmacy-catalog-add', params: { pharmacyId } } : { name: 'profile' }"
-          class="inline-flex w-full h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
-        >
-          <Plus class="size-4" aria-hidden="true" />
-          <span>{{ t('pharmacy.catalog.actions.addCta') }}</span>
-        </RouterLink>
-      </div>
+    <!-- Bouton pilule fixe en bas Stitch -->
+    <footer class="sticky bottom-0 z-20 border-t border-border bg-background/95 px-4 py-3">
+      <RouterLink
+        :to="pharmacyId ? { name: 'pharmacy-catalog-add', params: { pharmacyId } } : { name: 'profile' }"
+        class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <Plus class="size-5" aria-hidden="true" />
+        <span>{{ t('pharmacy.catalog.actions.addCta') }}</span>
+      </RouterLink>
     </footer>
 
     <AlertDialog
@@ -372,7 +389,6 @@ const errorCode = computed(() => {
             :disabled="deleteMutation.isPending.value"
             @click="confirmDelete"
           >
-            <Pill class="size-4 mr-1.5" aria-hidden="true" />
             {{
               deleteMutation.isPending.value
                 ? t('pharmacy.catalog.actions.deleting')

@@ -68,7 +68,7 @@ async function retryPayment() {
 
 <template>
   <div class="mx-auto flex min-h-screen w-full max-w-[390px] flex-col bg-background lg:max-w-md">
-    <header class="sticky top-0 z-20 flex items-center gap-2 bg-surface px-4 py-3 border-b border-border">
+    <header class="sticky top-0 z-20 flex items-center gap-2 bg-background px-4 py-3">
       <Button
         type="button"
         variant="ghost"

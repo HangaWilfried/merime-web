@@ -132,8 +132,9 @@ describe('PharmacyCatalogPage', () => {
 
     expect(wrapper.text()).toContain('Doliprane 1000 mg')
     expect(wrapper.text()).toContain('Augmentin 1 g')
-    expect(wrapper.text()).toContain('Stock physique')
-    expect(wrapper.text()).toContain('Disponible à la réservation')
+    expect(wrapper.text()).toContain('22 en stock')
+    expect(wrapper.text()).toContain('2 en stock')
+    expect(wrapper.text()).toContain('Ordonnance')
 
     const lowFilterBtn = wrapper
       .findAll('button')

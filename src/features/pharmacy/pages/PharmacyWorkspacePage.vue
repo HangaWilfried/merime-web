@@ -157,8 +157,12 @@ function notifyComingSoon() {
           </div>
         </section>
 
-        <!-- File des réservations à traiter -->
-        <section :aria-label="t('pharmacy.workspace.reservationsTitle')" class="flex flex-col gap-2">
+        <!-- File des réservations à traiter (affichée uniquement s'il y en a) -->
+        <section
+          v-if="workspace.pendingReservations.length > 0"
+          :aria-label="t('pharmacy.workspace.reservationsTitle')"
+          class="flex flex-col gap-2"
+        >
           <div class="flex items-center justify-between gap-3">
             <h2 class="text-base font-semibold text-foreground">
               {{ t('pharmacy.workspace.reservationsTitle') }}
@@ -172,42 +176,33 @@ function notifyComingSoon() {
             </RouterLink>
           </div>
 
-          <div
-            v-if="workspace.pendingReservations.length === 0"
-            class="p-4 rounded-2xl bg-card border border-outline text-sm text-muted-foreground"
+          <article
+            v-for="item in workspace.pendingReservations"
+            :key="item.id"
+            class="p-4 rounded-2xl bg-card border border-outline flex flex-col gap-3"
           >
-            {{ t('pharmacy.workspace.emptyReservations') }}
-          </div>
-
-          <template v-else>
-            <article
-              v-for="item in workspace.pendingReservations"
-              :key="item.id"
-              class="p-4 rounded-2xl bg-card border border-outline flex flex-col gap-3"
-            >
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex flex-col gap-1 min-w-0">
-                  <span class="text-sm font-semibold text-foreground truncate">
-                    {{ item.medicineLabel }}
-                  </span>
-                  <span class="text-xs text-muted-foreground truncate tabular-nums">
-                    {{ item.patientName }}
-                    <template v-if="item.pickupCode"> · {{ item.pickupCode }}</template>
-                  </span>
-                </div>
-                <Badge
-                  :variant="item.status === 'READY_FOR_PICKUP' ? 'success' : 'warning'"
-                  class="shrink-0"
-                >
-                  {{
-                    item.status === 'READY_FOR_PICKUP'
-                      ? t('pharmacy.workspace.readyBadge')
-                      : t('pharmacy.workspace.pendingBadge')
-                  }}
-                </Badge>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-col gap-1 min-w-0">
+                <span class="text-sm font-semibold text-foreground truncate">
+                  {{ item.medicineLabel }}
+                </span>
+                <span class="text-xs text-muted-foreground truncate tabular-nums">
+                  {{ item.patientName }}
+                  <template v-if="item.pickupCode"> · {{ item.pickupCode }}</template>
+                </span>
               </div>
-            </article>
-          </template>
+              <Badge
+                :variant="item.status === 'READY_FOR_PICKUP' ? 'success' : 'warning'"
+                class="shrink-0"
+              >
+                {{
+                  item.status === 'READY_FOR_PICKUP'
+                    ? t('pharmacy.workspace.readyBadge')
+                    : t('pharmacy.workspace.pendingBadge')
+                }}
+              </Badge>
+            </div>
+          </article>
         </section>
 
         <p
